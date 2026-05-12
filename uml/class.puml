@@ -1,0 +1,118 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam style strictuml
+hide empty members
+
+package "Engine & Context" #f9f9f9 {
+    class Game {
+      - m_score : Integer
+      + <<create>> Game()
+      + playRound()
+      + checkVictory(): Boolean
+    }
+
+    class Board {
+      + <<create>> Board()
+      + placeCard(card: Card, row: Integer, col: Integer)
+      + removeCard(row: Integer, col: Integer)
+      + getCardAt(row: Integer, col: Integer): Card
+    }
+
+    class AttackContext {
+      - m_damage : Integer
+      - m_targetColumn : Integer
+      - m_ignoreCards : Boolean
+      + <<create>> AttackContext(damage: Integer, targetColumn: Integer)
+      + getDamage(): Integer
+      + setDamage(damage: Integer)
+      + getTargetColumn(): Integer
+      + setTargetColumn(col: Integer)
+      + getIgnoreCards(): Boolean
+      + setIgnoreCards(ignore: Boolean)
+    }
+}
+
+package "Players & Containers" #e3f2fd {
+    abstract class Player <<abstract>> {
+      - m_bones : Integer
+      + <<create>> Player()
+      + {abstract} playTurn(board: Board)
+      + addBones(amount: Integer)
+    }
+
+    class HumanPlayer extends Player {
+      + <<create>> HumanPlayer()
+      + playTurn(board: Board)
+    }
+
+    class BotPlayer extends Player {
+      + <<create>> BotPlayer()
+      + playTurn(board: Board)
+    }
+
+    class Deck {
+      + <<create>> Deck()
+      + drawCard(): Card
+    }
+
+    class Hand {
+      + <<create>> Hand()
+      + addCard(card: Card)
+      + removeCard(card: Card)
+    }
+}
+
+package "Cards Hierarchy" #fff3e0 {
+    abstract class Card <<abstract>> {
+      - m_hp : Integer
+      - m_name : String
+      + <<create>> Card(name: String, hp: Integer)
+      + takeDamage(amount: Integer)
+      + getHp(): Integer
+      + isDead(): Boolean
+    }
+
+    class Obstacle extends Card {
+      + <<create>> Obstacle(name: String, hp: Integer)
+    }
+
+    class Animal extends Card {
+      - m_ad : Integer
+      - m_bloodcost : Integer
+      - m_bonecost : Integer
+      + <<create>> Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer)
+      + triggerAttack()
+    }
+}
+
+package "Sigils (Mechanics)" #f1f8e9 {
+    interface AttackSigil <<interface>> {
+      + modifyAttack(context: AttackContext)
+    }
+
+    class FlyingSigil implements AttackSigil {
+      + <<create>> FlyingSigil()
+      + modifyAttack(context: AttackContext)
+    }
+}
+
+' ==========================================
+' RELATIONS
+' ==========================================
+
+Game "1" *--> "1\n - m_board" Board: owns >
+Game "1" *--> "2\n - m_players" Player: owns >
+
+Player "1" *--> "1\n - m_deck" Deck: owns >
+Player "1" *--> "1\n - m_hand" Hand: owns >
+
+Hand "*" o--> "0..*\n - m_cards" Card: contains >
+Deck "*" o--> "0..*\n - m_cards" Card: contains >
+Board "1" o--> "0..12\n - m_slots" Card: contains >
+
+Animal "*" o--> "0..*\n - m_attackSigils" AttackSigil: contains >
+
+AttackSigil ..> AttackContext : <<use>>
+
+@enduml
