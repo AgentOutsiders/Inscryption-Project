@@ -3,7 +3,7 @@ package EngineContext;
 /**
  * Game — Class
  *
- * Responsabilités :
+ * Responsabiliti
  *  - supervise the game
  *  - maintine the score
  *  - make victori
@@ -32,18 +32,18 @@ public class Game
 
     /**
      *
-     * > 0 : player winning  |  < 0 : bot wining   |  0 : no winner is win win
+     * > 0 : player winning  |  < 0 : bot wining   |  0 : no winner is equality
      */
     private int m_score;
 
-    private final Board       m_board;//fina cest comme dans CZN
+    private final Board       m_board;//final c est comme dans CZN
     private final HumanPlayer m_humanPlayer;
     private final BotPlayer   m_botPlayer;
 
     //constructor
 
     /**
-     * in new parti :
+     * in new game :
      *  - score 0
      *  - bord null
      *  - create like a god the humanity (player) and object (bot)
@@ -60,7 +60,7 @@ public class Game
 
     /**
      * whene lap played
-     *  enf of player action
+     *  end of player action
      *  "calculation" player action
      *  start of bot action
      *  calculating bot action
@@ -74,20 +74,20 @@ public class Game
         // player lap
         m_botPlayer.playTurn(m_board);
         resolveAttacks(BOT_ROW, PLAYER_ROW, false);
-    }//bruh lap c'est different de trun 0/20 en englai
+    }
 
     //calculating action
 
     /**
      * Calculating every attack of cart
      *
-     * Principe pour chaque colonne :
+     * for each colon
      *  AttackContext chose dmg and target
      *  AttackSigil modifie le type of attack
      *  if ignoreCards or no cart in front direct dmg on score the bot hp
      *  or the bot cart take the dmg
      * @ param is for parameter
-     * @param attackerRow  the cart that attak
+     * @param attackerRow  the card that attak
      * @param defenderRow  for the cart that take dmg
      * @param benefitsPlayer  true for true dmg or false for false
      */
@@ -106,7 +106,7 @@ public class Game
             // create the attak
             AttackContext context = new AttackContext(attacker.getAd(), col);
 
-            // add the sigl like fly
+            // add the sigil like fly
             for (AttackSigil sigil : attacker.getAttackSigils()) {
                 sigil.modifyAttack(context);
             }
@@ -137,13 +137,13 @@ public class Game
         System.out.println("  Score actuel : " + formatScore());
     }
 
-    //when a cart die
+    //when a card die
 
     /**
      * if cart die this part handle the job
      *  erase the cart
      *  add bone to the player
-     *    bot player handle bone hime self
+     *    bot player handle bone himself
      *
      * @param dead           the death cart
      * @param row            the line
@@ -164,11 +164,11 @@ public class Game
     // Score
 
     /**
-     * meke dmg direct to the scor
+     * meke dmg direct to the score
      *
      * @param damage          num dmg
      * @param benefitsPlayer  true player make dmg
-     *                        false bot make dmg like lower the scor
+     *                        false bot make dmg like lower the score
      */
     private void applyDirectDamage(int damage, boolean benefitsPlayer) {
         if (benefitsPlayer) {
@@ -195,16 +195,5 @@ public class Game
         return m_score >= VICTORY_THRESHOLD;
     }
 
-    //utulitarie
 
-    // log for gameplay
-    private String formatScore() {
-        if (m_score == 0)        return "0 (égalité)";
-        if (m_score > 0)         return "+" + m_score + " (avantage joueur)";
-        return m_score + " (avantage bot)";
-    }
-
-    // thing for the test cuz this hard carry
-    public int   getScore()       { return m_score; }
-    public Board getBoard()       { return m_board; }
 }
