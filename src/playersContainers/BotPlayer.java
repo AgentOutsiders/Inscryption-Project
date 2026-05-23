@@ -1,4 +1,4 @@
-package PlayersContrainers;
+package playersContainers;
 
 public class BotPlayer {
 }

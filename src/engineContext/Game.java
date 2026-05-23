@@ -1,4 +1,7 @@
-package EngineContext;
+package engineContext;
+
+import playersContainers.BotPlayer;
+import playersContainers.HumanPlayer;
 
 /**
  * Game — Class
@@ -36,9 +39,9 @@ public class Game
      */
     private int m_score;
 
-    private final Board       m_board;//final c est comme dans CZN
+    private final Board       m_board;//final c'est comme dans CZN
     private final HumanPlayer m_humanPlayer;
-    private final BotPlayer   m_botPlayer;
+    private final BotPlayer m_botPlayer;
 
     //constructor
 

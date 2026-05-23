@@ -1,0 +1,32 @@
+package cardsHierarchy;
+
+import sigils.AttackSigil;
+
+import java.util.List;
+
+public abstract class Card {
+    private int m_hp;
+    private String m_name;
+
+    public Card(String name, int hp) {
+
+        this.m_name = name;
+        this.m_hp = hp;
+    }
+
+    public void takeDamage(int amount) {
+        this.m_hp -= amount;
+    }
+
+    public int getHp() {
+        return m_hp;
+    }
+
+    public String getName() {
+        return m_name;
+    }
+
+    public boolean isDead() {
+        return m_hp <= 0;
+    }
+}

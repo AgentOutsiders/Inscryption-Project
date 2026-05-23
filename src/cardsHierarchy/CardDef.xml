@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cards>
+
+    <obstacle id="rocher">
+        <name>Rocher</name>
+        <hp>5</hp>
+    </obstacle>
+
+    <obstacle id="sapin">
+        <name>Sapin</name>
+        <hp>3</hp>
+    </obstacle>
+
+    <animal id="chat">
+        <name>Chat</name>
+        <hp>1</hp>
+        <ad>0</ad>
+        <blood>1</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="grizzly">
+        <name>Grizzly</name>
+        <hp>6</hp>
+        <ad>4</ad>
+        <blood>3</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="coyote">
+        <name>Coyote</name>
+        <hp>1</hp>
+        <ad>2</ad>
+        <blood>0</blood>
+        <bone>4</bone>
+    </animal>
+
+    <animal id="moineau">
+        <name>Moineau</name>
+        <hp>2</hp>
+        <ad>1</ad>
+        <blood>1</blood>
+        <bone>0</bone>
+        <sigils>
+            <sigil>Flying</sigil>
+        </sigils>
+    </animal>
+
+    <animal id="corbeau">
+        <name>Corbeau</name>
+        <hp>3</hp>
+        <ad>2</ad>
+        <blood>2</blood>
+        <bone>0</bone>
+        <sigils>
+            <sigil>Flying</sigil>
+        </sigils>
+    </animal>
+
+    <animal id="ecureuil">
+        <name>Ecureuil</name>
+        <hp>1</hp>
+        <ad>0</ad>
+        <blood>0</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="hermine">
+        <name>Hermine</name>
+        <hp>3</hp>
+        <ad>1</ad>
+        <blood>1</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="louveteau">
+        <name>Louveteau</name>
+        <hp>1</hp>
+        <ad>1</ad>
+        <blood>1</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="loup">
+        <name>Loup</name>
+        <hp>2</hp>
+        <ad>3</ad>
+        <blood>2</blood>
+        <bone>0</bone>
+    </animal>
+
+    <animal id="punaise">
+        <name>Punaise</name>
+        <hp>2</hp>
+        <ad>1</ad>
+        <blood>0</blood>
+        <bone>2</bone>
+    </animal>
+
+</cards>

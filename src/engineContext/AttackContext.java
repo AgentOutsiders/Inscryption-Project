@@ -1,4 +1,4 @@
-package EngineContext;
+package engineContext;
 
 public class AttackContext {
 }

@@ -10,6 +10,7 @@ package "Engine & Context" #f9f9f9 {
       + <<create>> Game()
       + playRound()
       + checkVictory(): Boolean
+      - playMatch(): Boolean
     }
 
     class Board {
