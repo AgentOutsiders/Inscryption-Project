@@ -10,7 +10,7 @@ import playersContainers.HumanPlayer;
  *  - supervise the game
  *  - maintine the score
  *  - make victori
- *
+ * 
  * Dependante
  *  - Board
  *  - HumanPlayer
