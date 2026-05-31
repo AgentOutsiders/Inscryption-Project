@@ -1,4 +1,12 @@
 package playersContainers;
 
-public class HumanPlayer {
+public class HumanPlayer extends Player
+{
+    public HumanPlayer()
+    {
+        super();
+    }
+
+
+
 }

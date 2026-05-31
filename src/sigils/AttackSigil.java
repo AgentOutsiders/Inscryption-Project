@@ -1,4 +1,8 @@
 package sigils;
 
-public interface AttackSigil {
+import engineContext.AttackContext;
+
+public interface AttackSigil
+{
+    void modifyAttack(AttackContext context);
 }

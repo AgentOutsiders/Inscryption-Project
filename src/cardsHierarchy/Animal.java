@@ -1,5 +1,6 @@
 package cardsHierarchy;
 
+import engineContext.AttackContext;
 import sigils.AttackSigil;
 import java.util.List;
 
@@ -17,20 +18,29 @@ public class Animal extends Card {
         this.m_attackSigils = attackSigils;
     }
 
-    public int getAd() {
+    public int getAd()
+    {
         return m_ad;
     }
 
-    public int getBloodCost() {
+    public int getBloodCost()
+    {
         return m_bloodCost;
     }
 
-    public int getBoneCost() {
+    public int getBoneCost()
+    {
         return m_boneCost;
     }
 
-    public java.util.List<sigils.AttackSigil> getAttackSigils() {
+    public java.util.List<sigils.AttackSigil> getAttackSigils()
+    {
         return m_attackSigils;
+    }
+
+    public engineContext.AttackContext triggerAttack()
+    {
+        return new AttackContext(this.m_ad, -1);
     }
 
 }

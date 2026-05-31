@@ -1,7 +1,14 @@
+import engineContext.Game;
+import view.GameView;
+
 public class Main
 {
     public static void main(String[] args)
     {
-        System.out.println("Another challenger... It has been ages.");
+        Game game = new Game();
+
+        GameView view = new GameView();
+
+        view.start(game);
     }
 }

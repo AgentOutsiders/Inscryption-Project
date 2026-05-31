@@ -4,20 +4,39 @@ skinparam classFontStyle Bold
 skinparam style strictuml
 hide empty members
 
-package "Engine & Context" #f9f9f9 {
+class Main {
+    + {static} main(args: String[*])
+}
+
+package view #e1f5fe {
+    class GameView {
+        + <<create>> GameView()
+        + start(game: Game)
+        - displayMatchState(game: Game)
+        - displaySlots(game: Game)
+        - promptPlayerAction(game: Game)
+    }
+}
+
+package engineContext #f9f9f9 {
     class Game {
       - m_score : Integer
       + <<create>> Game()
       + playRound()
       + checkVictory(): Boolean
-      - playMatch(): Boolean
+      + playMatch(): Boolean
+      + getScore(): Integer
+      - executePlayerAttack(Animal attacker, int col)
+      - resolvePlayerAttacks()
+      - resolveBotAttacks()
+      - executeBotAttack(Animal attacker, int col)
     }
 
-    class Board {
-      + <<create>> Board()
-      + placeCard(card: Card, row: Integer, col: Integer)
-      + removeCard(row: Integer, col: Integer)
-      + getCardAt(row: Integer, col: Integer): Card
+    class CardFactory {
+      + <<create>> CardFactory()
+      - loadXML()
+      + createAnimal(id: String): Animal
+      + createObstacle(id: String): Obstacle
     }
 
     class AttackContext {
@@ -34,26 +53,27 @@ package "Engine & Context" #f9f9f9 {
     }
 }
 
-package "Players & Containers" #e3f2fd {
+package playersContainers #e3f2fd {
     abstract class Player <<abstract>> {
       - m_bones : Integer
       + <<create>> Player()
-      + {abstract} playTurn(board: Board)
+      + {abstract} playTurn()
       + addBones(amount: Integer)
+      + getBones(): Integer
     }
 
     class HumanPlayer extends Player {
       + <<create>> HumanPlayer()
-      + playTurn(board: Board)
+      + playTurn()
     }
 
     class BotPlayer extends Player {
       + <<create>> BotPlayer()
-      + playTurn(board: Board)
+      + playTurn()
     }
 
-    class Deck {
-      + <<create>> Deck()
+    class Stack {
+      + <<create>> Stack()
       + drawCard(): Card
     }
 
@@ -64,18 +84,21 @@ package "Players & Containers" #e3f2fd {
     }
 }
 
-package "Cards Hierarchy" #fff3e0 {
+package cardsHierarchy #fff3e0 {
     abstract class Card <<abstract>> {
       - m_hp : Integer
       - m_name : String
       + <<create>> Card(name: String, hp: Integer)
+      + <<create>> Card(modele: Card)
       + takeDamage(amount: Integer)
       + getHp(): Integer
+      + getName(): String
       + isDead(): Boolean
     }
 
     class Obstacle extends Card {
       + <<create>> Obstacle(name: String, hp: Integer)
+      + <<create>> Obstacle(modele: Obstacle)
     }
 
     class Animal extends Card {
@@ -83,11 +106,15 @@ package "Cards Hierarchy" #fff3e0 {
       - m_bloodcost : Integer
       - m_bonecost : Integer
       + <<create>> Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer)
-      + triggerAttack()
+      + <<create>> Animal(modele: Animal)
+      + getAd(): Integer
+      + getBloodcost(): Integer
+      + getBonecost(): Integer
+      + triggerAttack(): AttackContext
     }
 }
 
-package "Sigils (Mechanics)" #f1f8e9 {
+package sigils #f1f8e9 {
     interface AttackSigil <<interface>> {
       + modifyAttack(context: AttackContext)
     }
@@ -99,21 +126,36 @@ package "Sigils (Mechanics)" #f1f8e9 {
 }
 
 ' ==========================================
-' RELATIONS
+' RELATIONS (Vocabulaire et Syntaxe Stricte)
 ' ==========================================
 
-Game "1" *--> "1\n - m_board" Board: owns >
-Game "1" *--> "2\n - m_players" Player: owns >
+Main "1" *--> "1\n - m_game" Game: owns >
+Main "1" *--> "1\n - m_gameView" GameView: owns >
 
-Player "1" *--> "1\n - m_deck" Deck: owns >
+GameView ..> Game : <<use>>
+
+Game "1" *--> "1\n - m_humanPlayer" HumanPlayer: owns >
+Game "1" *--> "1\n - m_botPlayer" BotPlayer: owns >
+Game "1" *--> "1\n - m_cardFactory" CardFactory: owns >
+
+CardFactory "1" *--> "*\n - m_animalCatalog" Animal : owns >
+CardFactory "1" *--> "*\n - m_obstacleCatalog" Obstacle : owns >
+CardFactory "1" *--> "*\n - m_sigilRegistry" AttackSigil : owns >
+
+Player "1" *--> "1\n - m_stack" Stack: owns >
 Player "1" *--> "1\n - m_hand" Hand: owns >
 
-Hand "*" o--> "0..*\n - m_cards" Card: contains >
-Deck "*" o--> "0..*\n - m_cards" Card: contains >
-Board "1" o--> "0..12\n - m_slots" Card: contains >
+Hand "1" o--> "*\n - m_cards" Card: contains >
+Stack "1" o--> "*\n - m_cards" Card: contains >
+Player "1" o--> "*\n - m_deck" Card: contains >
+Player "1" o--> "0..4\n - m_slots" Card: contains >
 
-Animal "*" o--> "0..*\n - m_attackSigils" AttackSigil: contains >
+BotPlayer "1" o--> "0..4\n - m_queueSlots" Card: contains >
+
+Animal "1" o--> "*\n - m_attackSigils" AttackSigil: contains >
 
 AttackSigil ..> AttackContext : <<use>>
+Animal ..> AttackContext : <<instantiate>>
+Game ..> AttackContext : <<use>>
 
 @enduml
