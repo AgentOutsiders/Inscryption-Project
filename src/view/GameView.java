@@ -26,6 +26,14 @@ public class GameView
 
             // Une fois que tu as tapé "fin", les cartes attaquent
             game.playRound();
+
+            // --- NOUVEAU : Affichage des combats ---
+            System.out.println("\n=== RAPPORT DU TOUR ===");
+            for(String log : game.getBattleLogs())
+            {
+                System.out.println(log);
+            }
+            game.clearBattleLogs(); // On vide l'historique pour le tour suivant
         }
 
         System.out.println("\n=== PARTIE TERMINÉE ===");

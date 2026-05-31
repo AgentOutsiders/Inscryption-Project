@@ -14,6 +14,7 @@ public class Game
     private CardFactory m_cardFactory;
     private BotPlayer m_botPlayer;
     private HumanPlayer m_humanPlayer;
+    private ArrayList<String> m_battleLogs;
 
     public Game()
     {
@@ -21,8 +22,8 @@ public class Game
         m_cardFactory = new CardFactory();
         m_botPlayer = new BotPlayer();
         m_humanPlayer = new HumanPlayer();
+        m_battleLogs = new ArrayList<>();
 
-        // --- NOUVEAU : Création du deck de départ ---
         ArrayList<Card> initialDeck = new ArrayList<>();
         initialDeck.add(m_cardFactory.createAnimal("loup"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
@@ -92,11 +93,20 @@ public class Game
         }
 
         Card defender = m_botPlayer.getCardAt(context.getTargetColumn());
-        if (context.getIgnoreCards() || defender == null) {
+        if (context.getIgnoreCards() || defender == null)
+        {
             m_score += context.getDamage();
-        } else {
+            // On stocke le message au lieu de l'afficher
+            m_battleLogs.add(" -> Votre " + attacker.getName() + " attaque directement et inflige " + context.getDamage() + " points au score !");
+        }
+        else
+        {
             defender.takeDamage(context.getDamage());
-            if (defender.isDead()) {
+            m_battleLogs.add(" -> Votre " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
+
+            if (defender.isDead())
+            {
+                m_battleLogs.add("    [!] Le " + defender.getName() + " adverse est mort !");
                 m_botPlayer.removeCardAt(context.getTargetColumn());
                 m_humanPlayer.addBones(1);
             }
@@ -124,11 +134,17 @@ public class Game
         }
 
         Card defender = m_humanPlayer.getCardAt(context.getTargetColumn());
-        if (context.getIgnoreCards() || defender == null) {
+        if (context.getIgnoreCards() || defender == null)
+        {
             m_score -= context.getDamage();
-        } else {
+            m_battleLogs.add(" -> Son " + attacker.getName() + " attaque directement et inflige " + context.getDamage() + " points au score !");
+        } else
+        {
             defender.takeDamage(context.getDamage());
-            if (defender.isDead()) {
+            m_battleLogs.add(" -> Son " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
+            if (defender.isDead())
+            {
+                m_battleLogs.add("    [!] Votre " + defender.getName() + " est mort !");
                 m_humanPlayer.removeCardAt(context.getTargetColumn());
             }
         }
@@ -142,5 +158,15 @@ public class Game
     public int getScore()
     {
         return m_score;
+    }
+
+    public java.util.ArrayList<String> getBattleLogs()
+    {
+        return m_battleLogs;
+    }
+
+    public void clearBattleLogs()
+    {
+        m_battleLogs.clear();
     }
 }
