@@ -55,11 +55,6 @@ public abstract class Player
         m_slots[i] = null;
     }
 
-    public void playTurn()
-    {
-
-    }
-
     public void addBones(int amount)
     {
         m_bones += amount;
@@ -68,5 +63,14 @@ public abstract class Player
     public int getBones()
     {
         return m_bones;
+    }
+
+    public void removeBones(int amount)
+    {
+        m_bones -= amount;
+        if (m_bones < 0)
+        {
+            m_bones = 0;
+        }
     }
 }

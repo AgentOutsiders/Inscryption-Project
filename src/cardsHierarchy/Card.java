@@ -14,19 +14,33 @@ public abstract class Card {
         this.m_hp = hp;
     }
 
-    public void takeDamage(int amount) {
+    public void takeDamage(int amount)
+    {
         this.m_hp -= amount;
     }
 
-    public int getHp() {
+    public int getHp()
+    {
         return m_hp;
     }
 
-    public String getName() {
+    public String getName()
+    {
         return m_name;
     }
 
-    public boolean isDead() {
+    public int getBloodCost()
+    {
+        return 0;
+    }
+
+    public int getBoneCost()
+    {
+        return 0;
+    }
+
+    public boolean isDead()
+    {
         return m_hp <= 0;
     }
 }

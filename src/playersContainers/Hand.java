@@ -22,6 +22,14 @@ public class Hand
         m_cards.remove(card);
     }
 
+    public void removeCard(int index)
+    {
+        if (index >= 0 && index < m_cards.size())
+        {
+            m_cards.remove(index);
+        }
+    }
+
     public Card getCard(int index)
     {
         if(index >= 0 && index < m_cards.size())

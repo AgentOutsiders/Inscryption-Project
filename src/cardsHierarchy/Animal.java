@@ -23,11 +23,13 @@ public class Animal extends Card {
         return m_ad;
     }
 
+    @Override
     public int getBloodCost()
     {
         return m_bloodCost;
     }
 
+    @Override
     public int getBoneCost()
     {
         return m_boneCost;

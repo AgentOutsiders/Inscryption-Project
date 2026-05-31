@@ -29,10 +29,17 @@ public class Game
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
-
         m_humanPlayer.setupDeck(initialDeck);
 
-        // On pioche 4 cartes pour la main de départ
+        java.util.ArrayList<Card> botDeck = new java.util.ArrayList<>();
+        botDeck.add(m_cardFactory.createAnimal("loup"));
+        botDeck.add(m_cardFactory.createAnimal("grizzly"));
+        botDeck.add(m_cardFactory.createAnimal("hermine"));
+        botDeck.add(m_cardFactory.createAnimal("loup"));
+        botDeck.add(m_cardFactory.createAnimal("grizzly"));
+        m_botPlayer.setupDeck(botDeck);
+
+        // pioche
         for(int i=0; i<4; i++) {
             m_humanPlayer.drawCardFromStack();
         }
@@ -53,7 +60,6 @@ public class Game
     public void playRound()
     {
         // 1. Phase du joueur humain
-        m_humanPlayer.playTurn();
         resolvePlayerAttacks();
 
         // 2. Phase du Bot

@@ -64,16 +64,30 @@ public class GameView
 
     private void displaySlots(Game game)
     {
-        System.out.print("BOT    : ");
-        for (int i = 0; i < 4; i++) {
+        // --- NOUVEAU : Affichage de la file d'attente (Intention du Bot) ---
+        System.out.print("FILE BOT : ");
+        for (int i = 0; i < 4; i++)
+        {
+            Card c = game.getBotPlayer().getQueueCardAt(i);
+            if (c == null) System.out.print("[ vide ] ");
+            else System.out.print("[" + c.getName() + " (ATTENTE)] ");
+        }
+        System.out.println();
+
+        // Affichage de la ligne active du Bot
+        System.out.print("BOT      : ");
+        for (int i = 0; i < 4; i++)
+        {
             Card c = game.getBotPlayer().getCardAt(i);
             if (c == null) System.out.print("[ vide ] ");
             else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV)] ");
         }
-        System.out.println();
+        System.out.println("\n------------------------------------------------");
 
-        System.out.print("JOUEUR : ");
-        for (int i = 0; i < 4; i++) {
+        // Affichage de la ligne du Joueur
+        System.out.print("JOUEUR   : ");
+        for (int i = 0; i < 4; i++)
+        {
             Card c = game.getHumanPlayer().getCardAt(i);
             if (c == null) System.out.print("[ vide ] ");
             else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV)] ");
@@ -100,27 +114,46 @@ public class GameView
             else if (parts[0].equals("piocher")) {
                 player.drawCardFromStack();
                 System.out.println("Vous avez pioché une carte !");
+
+                displayMatchState(game);
             }
-            else if (parts[0].equals("placer") && parts.length == 3) {
-                try {
+            else if (parts[0].equals("placer") && parts.length == 3)
+            {
+                try
+                {
                     int cardIndex = Integer.parseInt(parts[1]);
                     int col = Integer.parseInt(parts[2]);
 
+                    // On regarde le coût de la carte pour savoir si on doit demander des sacrifices
                     Card c = player.getHand().getCard(cardIndex);
+                    java.util.ArrayList<Integer> sacrifices = new java.util.ArrayList<>();
 
-                    // On vérifie que la carte existe, que la colonne est valide et que la case est vide
-                    if (c != null && col >= 0 && col <= 3 && player.getCardAt(col) == null) {
-                        player.setCardAt(col, c);
-                        player.getHand().removeCard(c);
-                        System.out.println(c.getName() + " placé en colonne " + col);
-                    } else {
-                        System.out.println("Erreur : Case occupée, carte invalide ou colonne hors limite.");
+                    if (c != null && c.getBloodCost() > 0)
+                    {
+                        System.out.print("Cette carte coûte " + c.getBloodCost() + " sang. Entrez les colonnes à sacrifier (ex: 0 1) > ");
+                        String[] sacInputs = m_scanner.nextLine().trim().split(" ");
+
+                        for (int i = 0; i < c.getBloodCost() && i < sacInputs.length; i++)
+                        {
+                            sacrifices.add(Integer.parseInt(sacInputs[i]));
+                        }
                     }
-                } catch (NumberFormatException e) {
+
+                    // On passe les infos au modèle (HumanPlayer) qui va faire les calculs
+                    player.playCard(cardIndex, col, sacrifices);
+
+                    System.out.println("Carte placée avec succès !");
+                    displayMatchState(game); // On rafraîchit l'écran
+                }
+                catch (NumberFormatException e)
+                {
                     System.out.println("Veuillez entrer des numéros valides. (ex: placer 0 2)");
                 }
-            } else {
-                System.out.println("Commande inconnue.");
+                catch (Exception e)
+                {
+                    // Si HumanPlayer lève une erreur de logique, on l'affiche ici
+                    System.out.println("Erreur : " + e.getMessage());
+                }
             }
         }
     }
