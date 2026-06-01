@@ -24,11 +24,17 @@ public class Game
         m_humanPlayer = new HumanPlayer();
         m_battleLogs = new ArrayList<>();
 
-        ArrayList<Card> initialDeck = new ArrayList<>();
+        // --- NOUVEAU : Création du deck de départ ---
+        java.util.ArrayList<Card> initialDeck = new java.util.ArrayList<>();
         initialDeck.add(m_cardFactory.createAnimal("loup"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
         initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
+        // On rajoute de la réserve pour les tours suivants !
+        initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
+        initialDeck.add(m_cardFactory.createAnimal("loup"));
+        initialDeck.add(m_cardFactory.createAnimal("hermine"));
+        initialDeck.add(m_cardFactory.createAnimal("grizzly"));
         m_humanPlayer.setupDeck(initialDeck);
 
         java.util.ArrayList<Card> botDeck = new java.util.ArrayList<>();

@@ -2,20 +2,33 @@ package cardsHierarchy;
 
 import engineContext.AttackContext;
 import sigils.AttackSigil;
-import java.util.List;
+import java.util.ArrayList;
 
-public class Animal extends Card {
+
+public class Animal extends Card
+{
     private int m_ad;
     private int m_bloodCost;
     private int m_boneCost;
-    private List<AttackSigil> m_attackSigils;
+    private ArrayList<AttackSigil> m_attackSigils;
 
-    public Animal(String name, int hp, int ad, int blood, int bone, java.util.List<sigils.AttackSigil> attackSigils) {
+    public Animal(String name, int hp, int ad, int blood, int bone, ArrayList<AttackSigil> attackSigils)
+    {
         super(name, hp);
         this.m_ad = ad;
         this.m_bloodCost = blood;
         this.m_boneCost = bone;
         this.m_attackSigils = attackSigils;
+    }
+
+    public Animal(Animal other)
+    {
+        super(other.getName(), other.getHp());
+        this.m_ad = other.m_ad;
+        this.m_bloodCost = other.m_bloodCost;
+        this.m_boneCost = other.m_boneCost;
+
+        this.m_attackSigils = new ArrayList<>(other.getAttackSigils());
     }
 
     public int getAd()

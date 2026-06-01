@@ -2,51 +2,188 @@ package engineContext;
 
 import cardsHierarchy.Animal;
 import cardsHierarchy.Obstacle;
+import sigils.AttackSigil;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CardFactory
 {
+    private final Map<String, Animal> m_animalCatalog;
+    private final Map<String, Obstacle> m_obstacleCatalog;
+    private final Map<String, AttackSigil> m_sigilRegistry;
+
+    private boolean m_xmlLoaded;
+
     public CardFactory()
     {
-        // Constructeur vide pour l'instant
+        m_animalCatalog = new HashMap<>();
+        m_obstacleCatalog = new HashMap<>();
+        m_sigilRegistry = new HashMap<>();
+        m_xmlLoaded = false;
+
+        try
+        {
+            loadXML();
+            m_xmlLoaded = true;
+        }
+        catch (Exception e)
+        {
+            // Échec du chargement XML.
+            // Conformément aux guidelines, on ne fait pas de System.out.println ici.
+            // Le programme utilisera automatiquement le mode "fallback" (cartes codées en dur).
+            m_xmlLoaded = false;
+        }
     }
 
-    // Méthode temporaire sans le XML
+    private void loadXML() throws Exception
+    {
+        InputStream is = getClass().getClassLoader().getResourceAsStream("cardsHierarchy/CardDef.xml");
+
+        if (is == null)
+        {
+            throw new RuntimeException("CardDef.xml introuvable dans le classpath.");
+        }
+
+        DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = builder.parse(is);
+        doc.getDocumentElement().normalize();
+
+        // 1. Chargement des obstacles
+        NodeList obstacles = doc.getElementsByTagName("obstacle");
+        for (int i = 0; i < obstacles.getLength(); i++)
+        {
+            Element el = (Element) obstacles.item(i);
+            String id = el.getAttribute("id");
+            String name = getText(el, "name");
+            int hp = getInt(el, "hp");
+
+            m_obstacleCatalog.put(id, new Obstacle(name, hp));
+        }
+
+        // 2. Chargement des animaux
+        NodeList animals = doc.getElementsByTagName("animal");
+        for (int i = 0; i < animals.getLength(); i++)
+        {
+            Element el = (Element) animals.item(i);
+            String id = el.getAttribute("id");
+            String name = getText(el, "name");
+            int hp = getInt(el, "hp");
+            int ad = getInt(el, "ad");
+            int blood = getInt(el, "blood");
+            int bone = getInt(el, "bone");
+
+            ArrayList<AttackSigil> sigils = buildSigils(el);
+            m_animalCatalog.put(id, new Animal(name, hp, ad, blood, bone, sigils));
+        }
+    }
+
+    private ArrayList<AttackSigil> buildSigils(Element animalElement) throws Exception
+    {
+        ArrayList<AttackSigil> result = new ArrayList<>();
+        NodeList sigilNodes = animalElement.getElementsByTagName("sigil");
+
+        for (int i = 0; i < sigilNodes.getLength(); i++)
+        {
+            String sigilName = sigilNodes.item(i).getTextContent().trim();
+
+            // Utilisation d'un cache (Flyweight pattern) pour ne pas instancier le même pouvoir 100 fois
+            if (!m_sigilRegistry.containsKey(sigilName))
+            {
+                m_sigilRegistry.put(sigilName, instantiateSigil(sigilName));
+            }
+
+            result.add(m_sigilRegistry.get(sigilName));
+        }
+        return result;
+    }
+
+    private AttackSigil instantiateSigil(String sigilName) throws Exception
+    {
+        String className = "sigils." + sigilName + "Sigil";
+        Class<?> clazz = Class.forName(className);
+        return (AttackSigil) clazz.getDeclaredConstructor().newInstance();
+    }
+
+    // --- CRÉATION DES CARTES (API Publique) ---
+
     public Animal createAnimal(String id)
     {
+        if (m_xmlLoaded)
+        {
+            Animal modele = m_animalCatalog.get(id.toLowerCase());
+            if (modele == null)
+            {
+                throw new IllegalArgumentException("Animal inconnu dans le XML : " + id);
+            }
+
+            // ATTENTION : Nécessite un constructeur par copie dans Animal !
+            return new Animal(modele);
+        }
+
+        // Mode Fallback (Si le XML n'a pas pu être chargé)
         switch (id.toLowerCase())
         {
-            case "loup":
-                return new Animal("Loup", 2, 3, 2, 0, new ArrayList<>());
-
-            case "ecureuil":
-                return new Animal("Ecureuil", 1, 0, 0, 0, new ArrayList<>());
-
-            case "hermine":
-                return new Animal("Hermine", 3, 1, 1, 0, new ArrayList<>());
-
-            case "grizzly":
-                return new Animal("Grizzly", 6, 4, 3, 0, new ArrayList<>());
-
-            default:
-                return null;
+            case "loup":      return new Animal("Loup",     2, 3, 2, 0, new ArrayList<>());
+            case "ecureuil":  return new Animal("Ecureuil", 1, 0, 0, 0, new ArrayList<>());
+            case "hermine":   return new Animal("Hermine",  3, 1, 1, 0, new ArrayList<>());
+            case "grizzly":   return new Animal("Grizzly",  6, 4, 3, 0, new ArrayList<>());
+            case "chat":      return new Animal("Chat",     1, 0, 1, 0, new ArrayList<>());
+            case "coyote":    return new Animal("Coyote",   1, 2, 0, 4, new ArrayList<>());
+            case "louveteau": return new Animal("Louveteau",1, 1, 1, 0, new ArrayList<>());
+            case "punaise":   return new Animal("Punaise",  2, 1, 0, 2, new ArrayList<>());
+            default:          return null;
         }
     }
 
-    // Méthode temporaire
     public Obstacle createObstacle(String id)
     {
+        if (m_xmlLoaded)
+        {
+            Obstacle modele = m_obstacleCatalog.get(id.toLowerCase());
+            if (modele == null)
+            {
+                throw new IllegalArgumentException("Obstacle inconnu dans le XML : " + id);
+            }
+
+            // ATTENTION : Nécessite un constructeur par copie dans Obstacle !
+            return new Obstacle(modele);
+        }
+
         switch (id.toLowerCase())
         {
-            case "rocher":
-                // L'ordre du constructeur : name, hp
-                return new Obstacle("Rocher", 5);
-
-            case "sapin":
-                return new Obstacle("Sapin", 3);
-
-            default:
-                return null;
+            case "rocher": return new Obstacle("Rocher", 5);
+            case "sapin":  return new Obstacle("Sapin",  3);
+            default:       return null;
         }
+    }
+
+    // --- UTILITAIRES XML ---
+
+    private String getText(Element parent, String tag)
+    {
+        NodeList list = parent.getElementsByTagName(tag);
+        if (list.getLength() == 0)
+        {
+            return "";
+        }
+        return list.item(0).getTextContent().trim();
+    }
+
+    private int getInt(Element parent, String tag)
+    {
+        String val = getText(parent, tag);
+        if (val.isEmpty())
+        {
+            return 0;
+        }
+        return Integer.parseInt(val);
     }
 }

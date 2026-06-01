@@ -98,9 +98,14 @@ public class GameView
     private void promptPlayerAction(Game game)
     {
         boolean turnEnded = false;
+
+        // Le cadenas de la pioche
+        boolean hasDrawnThisTurn = false;
+
         playersContainers.HumanPlayer player = game.getHumanPlayer();
 
-        while (!turnEnded) {
+        while (!turnEnded)
+        {
             System.out.println("\nActions: [fin] [piocher] [placer <num_carte> <colonne 0-3>]");
             System.out.print("> ");
             String input = m_scanner.nextLine().trim().toLowerCase();
@@ -108,14 +113,33 @@ public class GameView
 
             if (parts.length == 0) continue;
 
-            if (parts[0].equals("fin")) {
-                turnEnded = true;
+            if (parts[0].equals("fin"))
+            {
+                // Obligation de piocher avant de finir son tour !
+                if (!hasDrawnThisTurn)
+                {
+                    System.out.println("Erreur : Vous devez piocher une carte avant de terminer votre tour !");
+                }
+                else
+                {
+                    turnEnded = true;
+                }
             }
-            else if (parts[0].equals("piocher")) {
-                player.drawCardFromStack();
-                System.out.println("Vous avez pioché une carte !");
+            else if (parts[0].equals("piocher"))
+            {
+                // On vérifie le cadenas
+                if (hasDrawnThisTurn)
+                {
+                    System.out.println("Erreur : Vous avez déjà pioché ce tour-ci !");
+                }
+                else
+                {
+                    player.drawCardFromStack();
+                    System.out.println("Vous avez pioché une carte !");
 
-                displayMatchState(game);
+                    hasDrawnThisTurn = true; // On verrouille la pioche pour ce tour
+                    displayMatchState(game);
+                }
             }
             else if (parts[0].equals("placer") && parts.length == 3)
             {
