@@ -2,6 +2,7 @@ package cardsHierarchy;
 
 import engineContext.AttackContext;
 import sigils.AttackSigil;
+import sigils.DamageDealtSigil;
 import sigils.SacrificeSigil;
 
 import java.util.ArrayList;
@@ -14,14 +15,17 @@ public class Animal extends Card
     private int m_boneCost;
     private ArrayList<AttackSigil> m_attackSigils;
     private ArrayList<SacrificeSigil> m_sacrificeSigils;
+    private ArrayList<DamageDealtSigil> m_damageDealtSigils;
 
-    public Animal(String name, int hp, int ad, int blood, int bone, ArrayList<AttackSigil> attackSigils)
+    public Animal(String name, int hp, int ad, int blood, int bone, ArrayList<AttackSigil> attackSigils, ArrayList<SacrificeSigil> sacrificeSigils, ArrayList<DamageDealtSigil> damageDealtSigils)
     {
         super(name, hp);
         this.m_ad = ad;
         this.m_bloodCost = blood;
         this.m_boneCost = bone;
         this.m_attackSigils = attackSigils;
+        this.m_sacrificeSigils = sacrificeSigils;
+        this.m_damageDealtSigils = damageDealtSigils;
     }
 
     public Animal(Animal other)
@@ -32,6 +36,8 @@ public class Animal extends Card
         this.m_boneCost = other.m_boneCost;
 
         this.m_attackSigils = new ArrayList<>(other.getAttackSigils());
+        this.m_sacrificeSigils = new ArrayList<>(other.getSacrificeSigils());
+        this.m_damageDealtSigils = new ArrayList<>(other.getDamageDealtSigils());
     }
 
     @Override
@@ -61,6 +67,24 @@ public class Animal extends Card
     public ArrayList<AttackSigil> getAttackSigils()
     {
         return m_attackSigils;
+    }
+
+    @Override
+    public ArrayList<SacrificeSigil> getSacrificeSigils()
+    {
+        return m_sacrificeSigils;
+    }
+
+    @Override
+    public boolean isAffectedByPoison()
+    {
+        return true;
+    }
+
+    @Override
+    public java.util.ArrayList<DamageDealtSigil> getDamageDealtSigils()
+    {
+        return m_damageDealtSigils;
     }
 
     public engineContext.AttackContext triggerAttack()

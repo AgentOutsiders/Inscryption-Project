@@ -17,6 +17,7 @@
         <ad>0</ad>
         <blood>1</blood>
         <bone>0</bone>
+        <sacrificeSigil>ManyLives</sacrificeSigil>
     </animal>
 
     <animal id="grizzly">
@@ -41,9 +42,7 @@
         <ad>1</ad>
         <blood>1</blood>
         <bone>0</bone>
-        <sigils>
-            <sigil>Flying</sigil>
-        </sigils>
+        <attackSigil>Flying</attackSigil>
     </animal>
 
     <animal id="corbeau">
@@ -52,9 +51,7 @@
         <ad>2</ad>
         <blood>2</blood>
         <bone>0</bone>
-        <sigils>
-            <sigil>Flying</sigil>
-        </sigils>
+        <attackSigil>Flying</attackSigil>
     </animal>
 
     <animal id="ecureuil">
@@ -95,6 +92,15 @@
         <ad>1</ad>
         <blood>0</blood>
         <bone>2</bone>
+    </animal>
+
+    <animal id="vipere">
+        <name>Vipere</name>
+        <hp>1</hp>
+        <ad>1</ad>
+        <blood>2</blood>
+        <bone>0</bone>
+        <damageDealtSigil>TouchOfDeath</damageDealtSigil>
     </animal>
 
 </cards>

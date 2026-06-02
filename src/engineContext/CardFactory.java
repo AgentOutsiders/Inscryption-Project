@@ -3,10 +3,11 @@ package engineContext;
 import cardsHierarchy.Animal;
 import cardsHierarchy.Obstacle;
 import sigils.AttackSigil;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
+import sigils.DamageDealtSigil;
+import sigils.SacrificeSigil;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.InputStream;
@@ -18,7 +19,10 @@ public class CardFactory
 {
     private final Map<String, Animal> m_animalCatalog;
     private final Map<String, Obstacle> m_obstacleCatalog;
-    private final Map<String, AttackSigil> m_sigilRegistry;
+
+    private final Map<String, AttackSigil> m_attackSigilRegistry;
+    private final Map<String, SacrificeSigil> m_sacrificeSigilRegistry;
+    private final Map<String, DamageDealtSigil> m_damageDealtSigilRegistry;
 
     private boolean m_xmlLoaded;
 
@@ -26,7 +30,11 @@ public class CardFactory
     {
         m_animalCatalog = new HashMap<>();
         m_obstacleCatalog = new HashMap<>();
-        m_sigilRegistry = new HashMap<>();
+
+        m_attackSigilRegistry = new HashMap<>();
+        m_sacrificeSigilRegistry = new HashMap<>();
+        m_damageDealtSigilRegistry = new HashMap<>();
+
         m_xmlLoaded = false;
 
         try
@@ -78,38 +86,77 @@ public class CardFactory
             int blood = getInt(el, "blood");
             int bone = getInt(el, "bone");
 
-            ArrayList<AttackSigil> sigils = buildSigils(el);
-            m_animalCatalog.put(id, new Animal(name, hp, ad, blood, bone, sigils));
+            ArrayList<AttackSigil> attackSigils = buildAttackSigils(el);
+            ArrayList<SacrificeSigil> sacrificeSigils = buildSacrificeSigils(el);
+            ArrayList<DamageDealtSigil> damageDealtSigils = buildDamageDealtSigils(el);
+
+            m_animalCatalog.put(id, new Animal(name, hp, ad, blood, bone, attackSigils, sacrificeSigils, damageDealtSigils));
         }
     }
 
-    private ArrayList<AttackSigil> buildSigils(Element animalElement) throws Exception
+    private ArrayList<AttackSigil> buildAttackSigils(Element animalElement) throws Exception
     {
         ArrayList<AttackSigil> result = new ArrayList<>();
-        NodeList sigilNodes = animalElement.getElementsByTagName("sigil");
+        NodeList sigilNodes = animalElement.getElementsByTagName("attackSigil");
 
         for (int i = 0; i < sigilNodes.getLength(); i++)
         {
             String sigilName = sigilNodes.item(i).getTextContent().trim();
 
-            if (!m_sigilRegistry.containsKey(sigilName))
+            if (!m_attackSigilRegistry.containsKey(sigilName))
             {
-                m_sigilRegistry.put(sigilName, instantiateSigil(sigilName));
+                m_attackSigilRegistry.put(sigilName, (AttackSigil) instantiateSigil(sigilName));
             }
 
-            result.add(m_sigilRegistry.get(sigilName));
+            result.add(m_attackSigilRegistry.get(sigilName));
         }
         return result;
     }
 
-    private AttackSigil instantiateSigil(String sigilName) throws Exception
+    private ArrayList<SacrificeSigil> buildSacrificeSigils(Element animalElement) throws Exception
+    {
+        ArrayList<SacrificeSigil> result = new ArrayList<>();
+        NodeList sigilNodes = animalElement.getElementsByTagName("sacrificeSigil");
+
+        for (int i = 0; i < sigilNodes.getLength(); i++)
+        {
+            String sigilName = sigilNodes.item(i).getTextContent().trim();
+
+            if (!m_sacrificeSigilRegistry.containsKey(sigilName))
+            {
+                m_sacrificeSigilRegistry.put(sigilName, (SacrificeSigil) instantiateSigil(sigilName));
+            }
+
+            result.add(m_sacrificeSigilRegistry.get(sigilName));
+        }
+        return result;
+    }
+
+    private ArrayList<DamageDealtSigil> buildDamageDealtSigils(Element animalElement) throws Exception
+    {
+        ArrayList<DamageDealtSigil> result = new ArrayList<>();
+        NodeList sigilNodes = animalElement.getElementsByTagName("damageDealtSigil");
+
+        for (int i = 0; i < sigilNodes.getLength(); i++)
+        {
+            String sigilName = sigilNodes.item(i).getTextContent().trim();
+
+            if (!m_damageDealtSigilRegistry.containsKey(sigilName))
+            {
+                m_damageDealtSigilRegistry.put(sigilName, (DamageDealtSigil) instantiateSigil(sigilName));
+            }
+
+            result.add(m_damageDealtSigilRegistry.get(sigilName));
+        }
+        return result;
+    }
+
+    private Object instantiateSigil(String sigilName) throws Exception
     {
         String className = "sigils." + sigilName + "Sigil";
         Class<?> clazz = Class.forName(className);
-        return (AttackSigil) clazz.getDeclaredConstructor().newInstance();
+        return clazz.getDeclaredConstructor().newInstance();
     }
-
-    // --- CRÉATION DES CARTES (API Publique) ---
 
     public Animal createAnimal(String id)
     {
@@ -126,14 +173,14 @@ public class CardFactory
         // Si le XML n'a pas pu être chargé
         switch (id.toLowerCase())
         {
-            case "loup":      return new Animal("Loup",     2, 3, 2, 0, new ArrayList<>());
-            case "ecureuil":  return new Animal("Ecureuil", 1, 0, 0, 0, new ArrayList<>());
-            case "hermine":   return new Animal("Hermine",  3, 1, 1, 0, new ArrayList<>());
-            case "grizzly":   return new Animal("Grizzly",  6, 4, 3, 0, new ArrayList<>());
-            case "chat":      return new Animal("Chat",     1, 0, 1, 0, new ArrayList<>());
-            case "coyote":    return new Animal("Coyote",   1, 2, 0, 4, new ArrayList<>());
-            case "louveteau": return new Animal("Louveteau",1, 1, 1, 0, new ArrayList<>());
-            case "punaise":   return new Animal("Punaise",  2, 1, 0, 2, new ArrayList<>());
+            case "loup":      return new Animal("Loup",     2, 3, 2, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "ecureuil":  return new Animal("Ecureuil", 1, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "hermine":   return new Animal("Hermine",  3, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "grizzly":   return new Animal("Grizzly",  6, 4, 3, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "chat":      return new Animal("Chat",     1, 0, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "coyote":    return new Animal("Coyote",   1, 2, 0, 4, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "louveteau": return new Animal("Louveteau",1, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "punaise":   return new Animal("Punaise",  2, 1, 0, 2, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
             default:          return null;
         }
     }

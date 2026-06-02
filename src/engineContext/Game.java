@@ -7,6 +7,7 @@ import cardsHierarchy.Card;
 import sigils.AttackSigil;
 
 import java.util.ArrayList;
+import java.util.Random;
 
 public class Game
 {
@@ -16,7 +17,6 @@ public class Game
     private HumanPlayer m_humanPlayer;
     private ArrayList<String> m_battleLogs;
 
-    // NOUVEAU CONSTRUCTEUR : Il prend la liste des ID des cartes du joueur en paramètre
     public Game(ArrayList<String> playerDeckIds)
     {
         m_score = 0;
@@ -25,31 +25,27 @@ public class Game
         m_botPlayer = new BotPlayer();
         m_humanPlayer = new HumanPlayer();
 
-        // 1. On fabrique le deck du joueur depuis la liste reçue
-        java.util.ArrayList<cardsHierarchy.Card> initialDeck = new java.util.ArrayList<>();
+        ArrayList<cardsHierarchy.Card> initialDeck = new java.util.ArrayList<>();
         for (String id : playerDeckIds)
         {
             initialDeck.add(m_cardFactory.createAnimal(id));
         }
         m_humanPlayer.setupDeck(initialDeck);
 
-        // 2. On donne un gros deck aléatoire au Bot pour qu'il tienne la route sur la longueur
-        java.util.ArrayList<cardsHierarchy.Card> botDeck = new java.util.ArrayList<>();
+        ArrayList<cardsHierarchy.Card> botDeck = new java.util.ArrayList<>();
         String[] botChoices = {"loup", "grizzly", "hermine", "corbeau", "coyote", "moineau"};
-        java.util.Random rand = new java.util.Random();
+        Random rand = new java.util.Random();
         for (int i = 0; i < 15; i++)
         {
             botDeck.add(m_cardFactory.createAnimal(botChoices[rand.nextInt(botChoices.length)]));
         }
         m_botPlayer.setupDeck(botDeck);
 
-        // 3. On pioche les 4 cartes de départ
         for(int i = 0; i < 4; i++)
         {
             m_humanPlayer.drawCardFromStack();
         }
 
-        // 4. On place les obstacles aléatoires sur le plateau
         placeRandomObstacles();
     }
 
@@ -113,6 +109,15 @@ public class Game
         else
         {
             defender.takeDamage(context.getDamage());
+
+            if (context.getDamage() > 0)
+            {
+                for (sigils.DamageDealtSigil sigil : attacker.getDamageDealtSigils())
+                {
+                    sigil.onDamageDealt(defender);
+                }
+            }
+
             m_battleLogs.add(" -> Votre " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
 
             if (defender.isDead())

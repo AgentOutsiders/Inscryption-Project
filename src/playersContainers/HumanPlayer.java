@@ -55,9 +55,27 @@ public class HumanPlayer extends Player
 
         removeBones(c.getBoneCost());
 
+        // 5. APPLICATION DE L'ACTION
+        removeBones(c.getBoneCost());
+
         for (int sacCol : sacrifices)
         {
-            removeCardAt(sacCol);
+            Card sacrificedCard = getCardAt(sacCol);
+            boolean survives = false;
+
+            for (sigils.SacrificeSigil sigil : sacrificedCard.getSacrificeSigils())
+            {
+                if (sigil.survivesSacrifice())
+                {
+                    survives = true;
+                }
+            }
+
+            if (!survives)
+            {
+                removeCardAt(sacCol);
+            }
+
             addBones(1);
         }
 

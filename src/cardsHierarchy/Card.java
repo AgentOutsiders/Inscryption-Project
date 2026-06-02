@@ -1,6 +1,7 @@
 package cardsHierarchy;
 
 import sigils.AttackSigil;
+import sigils.DamageDealtSigil;
 import sigils.SacrificeSigil;
 
 import java.util.ArrayList;
@@ -52,6 +53,21 @@ public abstract class Card
     public boolean isSacrificable()
     {
         return false;
+    }
+
+    public java.util.ArrayList<SacrificeSigil> getSacrificeSigils()
+    {
+        return new ArrayList<>();
+    }
+
+    public boolean isAffectedByPoison()
+    {
+        return false;
+    }
+
+    public java.util.ArrayList<DamageDealtSigil> getDamageDealtSigils()
+    {
+        return new ArrayList<>();
     }
 
     public int getAd()

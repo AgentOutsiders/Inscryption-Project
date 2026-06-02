@@ -9,15 +9,16 @@ public class Main
         GameView view = new GameView();
 
         ArrayList<String> playerDeckIds = new ArrayList<>();
-        for(int i = 0; i < 10; i++)
+        for(int i = 0; i < 5; i++)
         {
             playerDeckIds.add("ecureuil");
+            playerDeckIds.add("vipere");
         }
-        playerDeckIds.add("loup");
-        playerDeckIds.add("loup");
-        playerDeckIds.add("hermine");
-        playerDeckIds.add("coyote");
-        playerDeckIds.add("grizzly");
+        //playerDeckIds.add("grizzly");
+        //playerDeckIds.add("chat");
+        //playerDeckIds.add("chat");
+        //playerDeckIds.add("chat");
+        //playerDeckIds.add("chat");
 
         System.out.println("================================================");
         System.out.println("Bienvenue dans la cabane...");
