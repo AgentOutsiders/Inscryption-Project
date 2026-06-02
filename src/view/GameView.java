@@ -13,34 +13,62 @@ public class GameView
         m_scanner = new Scanner(System.in);
     }
 
-    public void start(Game game)
+    public boolean start(Game game)
     {
-        System.out.println("Another challenger... It has been ages.");
-
         while (!game.checkVictory())
         {
             displayMatchState(game);
-
-            // Le jeu attend tes commandes
             promptPlayerAction(game);
-
-            // Une fois que tu as tapé "fin", les cartes attaquent
             game.playRound();
 
-            // --- NOUVEAU : Affichage des combats ---
             System.out.println("\n=== RAPPORT DU TOUR ===");
             for(String log : game.getBattleLogs())
             {
                 System.out.println(log);
             }
-            game.clearBattleLogs(); // On vide l'historique pour le tour suivant
+            game.clearBattleLogs();
         }
 
         System.out.println("\n=== PARTIE TERMINÉE ===");
-        if (game.getScore() >= 5) {
-            System.out.println("Victoire ! Vous avez vaincu l'adversaire.");
-        } else {
+        if (game.getScore() >= 5)
+        {
+            System.out.println("Victoire ! Vous avez remporté ce match.");
+            return true; // Victoire
+        }
+        else
+        {
             System.out.println("Défaite... Votre âme m'appartient.");
+            return false; // Défaite
+        }
+    }
+
+    public String draftNewCard()
+    {
+        System.out.println("\n=== RÉCOMPENSE DE MATCH ===");
+        System.out.println("Vous pouvez ajouter une nouvelle carte à votre deck pour le match final.");
+
+        String[] pool = {"loup", "grizzly", "hermine", "corbeau", "coyote", "louveteau", "moineau", "punaise"};
+        java.util.Random rand = new java.util.Random();
+
+        String choice1 = pool[rand.nextInt(pool.length)];
+        String choice2 = pool[rand.nextInt(pool.length)];
+
+        // On s'assure de ne pas proposer deux fois la même carte
+        while(choice1.equals(choice2))
+        {
+            choice2 = pool[rand.nextInt(pool.length)];
+        }
+
+        System.out.println("1. " + choice1);
+        System.out.println("2. " + choice2);
+
+        while(true)
+        {
+            System.out.print("Tapez 1 ou 2 pour choisir votre nouvelle carte > ");
+            String input = m_scanner.nextLine().trim();
+            if(input.equals("1")) return choice1;
+            if(input.equals("2")) return choice2;
+            System.out.println("Saisie invalide.");
         }
     }
 
@@ -55,16 +83,20 @@ public class GameView
         // Affichage de la main
         System.out.println("Votre main :");
         playersContainers.Hand hand = game.getHumanPlayer().getHand();
-        for(int i = 0; i < hand.getSize(); i++) {
+        for(int i = 0; i < hand.getSize(); i++)
+        {
             Card c = hand.getCard(i);
-            System.out.println("  " + i + ". " + c.getName() + " (PV:" + c.getHp() + ")");
+            System.out.println("  " + i + ". " + c.getName() +
+                    " (PV:" + c.getHp() +
+                    " | ATT:" + c.getAd() +
+                    " | Sang:" + c.getBloodCost() +
+                    " | Os:" + c.getBoneCost() + ")");
         }
         System.out.println("================================================");
     }
 
     private void displaySlots(Game game)
     {
-        // --- NOUVEAU : Affichage de la file d'attente (Intention du Bot) ---
         System.out.print("FILE BOT : ");
         for (int i = 0; i < 4; i++)
         {
@@ -74,23 +106,21 @@ public class GameView
         }
         System.out.println();
 
-        // Affichage de la ligne active du Bot
         System.out.print("BOT      : ");
         for (int i = 0; i < 4; i++)
         {
             Card c = game.getBotPlayer().getCardAt(i);
             if (c == null) System.out.print("[ vide ] ");
-            else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV)] ");
+            else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV | " + c.getAd() + "ATT)] ");
         }
         System.out.println("\n------------------------------------------------");
 
-        // Affichage de la ligne du Joueur
         System.out.print("JOUEUR   : ");
         for (int i = 0; i < 4; i++)
         {
             Card c = game.getHumanPlayer().getCardAt(i);
             if (c == null) System.out.print("[ vide ] ");
-            else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV)] ");
+            else System.out.print("[" + c.getName() + " (" + c.getHp() + "PV | " + c.getAd() + "ATT)] ");
         }
         System.out.println();
     }
@@ -134,11 +164,16 @@ public class GameView
                 }
                 else
                 {
-                    player.drawCardFromStack();
-                    System.out.println("Vous avez pioché une carte !");
+                    if(player.drawCardFromStack()) {
+                        System.out.println("Vous avez pioché une carte !");
 
-                    hasDrawnThisTurn = true; // On verrouille la pioche pour ce tour
-                    displayMatchState(game);
+                        hasDrawnThisTurn = true; // On verrouille la pioche pour ce tour
+                        displayMatchState(game);
+                    }
+                    else
+                    {
+                        System.out.println("Plus de cartes dans la pioche");
+                    }
                 }
             }
             else if (parts[0].equals("placer") && parts.length == 3)

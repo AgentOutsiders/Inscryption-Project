@@ -37,8 +37,6 @@ public class CardFactory
         catch (Exception e)
         {
             // Échec du chargement XML.
-            // Conformément aux guidelines, on ne fait pas de System.out.println ici.
-            // Le programme utilisera automatiquement le mode "fallback" (cartes codées en dur).
             m_xmlLoaded = false;
         }
     }
@@ -94,7 +92,6 @@ public class CardFactory
         {
             String sigilName = sigilNodes.item(i).getTextContent().trim();
 
-            // Utilisation d'un cache (Flyweight pattern) pour ne pas instancier le même pouvoir 100 fois
             if (!m_sigilRegistry.containsKey(sigilName))
             {
                 m_sigilRegistry.put(sigilName, instantiateSigil(sigilName));
@@ -123,12 +120,10 @@ public class CardFactory
             {
                 throw new IllegalArgumentException("Animal inconnu dans le XML : " + id);
             }
-
-            // ATTENTION : Nécessite un constructeur par copie dans Animal !
             return new Animal(modele);
         }
 
-        // Mode Fallback (Si le XML n'a pas pu être chargé)
+        // Si le XML n'a pas pu être chargé
         switch (id.toLowerCase())
         {
             case "loup":      return new Animal("Loup",     2, 3, 2, 0, new ArrayList<>());

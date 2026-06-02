@@ -16,42 +16,41 @@ public class Game
     private HumanPlayer m_humanPlayer;
     private ArrayList<String> m_battleLogs;
 
-    public Game()
+    // NOUVEAU CONSTRUCTEUR : Il prend la liste des ID des cartes du joueur en paramètre
+    public Game(ArrayList<String> playerDeckIds)
     {
         m_score = 0;
+        m_battleLogs = new java.util.ArrayList<>();
         m_cardFactory = new CardFactory();
         m_botPlayer = new BotPlayer();
         m_humanPlayer = new HumanPlayer();
-        m_battleLogs = new ArrayList<>();
 
-        // --- NOUVEAU : Création du deck de départ ---
-        java.util.ArrayList<Card> initialDeck = new java.util.ArrayList<>();
-        initialDeck.add(m_cardFactory.createAnimal("loup"));
-        initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
-        initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
-        initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
-        // On rajoute de la réserve pour les tours suivants !
-        initialDeck.add(m_cardFactory.createAnimal("ecureuil"));
-        initialDeck.add(m_cardFactory.createAnimal("loup"));
-        initialDeck.add(m_cardFactory.createAnimal("hermine"));
-        initialDeck.add(m_cardFactory.createAnimal("grizzly"));
+        // 1. On fabrique le deck du joueur depuis la liste reçue
+        java.util.ArrayList<cardsHierarchy.Card> initialDeck = new java.util.ArrayList<>();
+        for (String id : playerDeckIds)
+        {
+            initialDeck.add(m_cardFactory.createAnimal(id));
+        }
         m_humanPlayer.setupDeck(initialDeck);
 
-        java.util.ArrayList<Card> botDeck = new java.util.ArrayList<>();
-        botDeck.add(m_cardFactory.createAnimal("loup"));
-        botDeck.add(m_cardFactory.createAnimal("grizzly"));
-        botDeck.add(m_cardFactory.createAnimal("hermine"));
-        botDeck.add(m_cardFactory.createAnimal("loup"));
-        botDeck.add(m_cardFactory.createAnimal("grizzly"));
+        // 2. On donne un gros deck aléatoire au Bot pour qu'il tienne la route sur la longueur
+        java.util.ArrayList<cardsHierarchy.Card> botDeck = new java.util.ArrayList<>();
+        String[] botChoices = {"loup", "grizzly", "hermine", "corbeau", "coyote", "moineau"};
+        java.util.Random rand = new java.util.Random();
+        for (int i = 0; i < 15; i++)
+        {
+            botDeck.add(m_cardFactory.createAnimal(botChoices[rand.nextInt(botChoices.length)]));
+        }
         m_botPlayer.setupDeck(botDeck);
 
-        // pioche
-        for(int i=0; i<4; i++) {
+        // 3. On pioche les 4 cartes de départ
+        for(int i = 0; i < 4; i++)
+        {
             m_humanPlayer.drawCardFromStack();
         }
 
-        // place une Hermine chez le bot pour avoir une cible
-        m_botPlayer.setCardAt(0, m_cardFactory.createAnimal("hermine"));
+        // 4. On place les obstacles aléatoires sur le plateau
+        placeRandomObstacles();
     }
 
     public boolean playMatch()
@@ -158,6 +157,30 @@ public class Game
             {
                 m_battleLogs.add("    [!] Votre " + defender.getName() + " est mort !");
                 m_humanPlayer.removeCardAt(context.getTargetColumn());
+            }
+        }
+    }
+
+    private void placeRandomObstacles()
+    {
+        java.util.Random rand = new java.util.Random();
+
+        int numObstacles = rand.nextInt(2) + 1;
+
+        for (int i = 0; i < numObstacles; i++)
+        {
+            String type = rand.nextBoolean() ? "rocher" : "sapin";
+            cardsHierarchy.Card obstacle = m_cardFactory.createObstacle(type);
+
+            // Choix du côté du plateau
+            playersContainers.Player target = rand.nextBoolean() ? m_botPlayer : m_humanPlayer;
+
+            // Choix de la colonne
+            int col = rand.nextInt(4);
+
+            if (target.getCardAt(col) == null)
+            {
+                target.setCardAt(col, obstacle);
             }
         }
     }

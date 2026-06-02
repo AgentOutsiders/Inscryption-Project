@@ -1,14 +1,19 @@
 package cardsHierarchy;
 
 import sigils.AttackSigil;
+import sigils.SacrificeSigil;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Card {
+public abstract class Card
+{
     private int m_hp;
     private String m_name;
 
-    public Card(String name, int hp) {
+
+    public Card(String name, int hp)
+    {
 
         this.m_name = name;
         this.m_hp = hp;
@@ -42,5 +47,15 @@ public abstract class Card {
     public boolean isDead()
     {
         return m_hp <= 0;
+    }
+
+    public boolean isSacrificable()
+    {
+        return false;
+    }
+
+    public int getAd()
+    {
+        return 0;
     }
 }

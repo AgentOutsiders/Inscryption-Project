@@ -1,6 +1,8 @@
 package playersContainers;
 
 import cardsHierarchy.Card;
+import sigils.SacrificeSigil;
+
 import java.util.ArrayList;
 
 public abstract class Player
@@ -20,19 +22,24 @@ public abstract class Player
         m_bones = 0;
     }
 
-    public void setupDeck(ArrayList<Card> cards)
+    public void setupDeck(java.util.List<Card> cards)
     {
         m_deck.addAll(cards);
+
+        java.util.Collections.shuffle(m_deck);
+
         m_stack = new Stack(m_deck);
     }
 
-    public void drawCardFromStack()
+    public boolean drawCardFromStack()
     {
         Card c = m_stack.drawCard();
         if(c != null)
         {
             m_hand.addCard(c);
+            return true;
         }
+        return false;
     }
 
     public Hand getHand()
@@ -72,5 +79,10 @@ public abstract class Player
         {
             m_bones = 0;
         }
+    }
+
+    public ArrayList<SacrificeSigil> getSacrificeSigils()
+    {
+        return new ArrayList<>();
     }
 }

@@ -2,6 +2,8 @@ package cardsHierarchy;
 
 import engineContext.AttackContext;
 import sigils.AttackSigil;
+import sigils.SacrificeSigil;
+
 import java.util.ArrayList;
 
 
@@ -11,6 +13,7 @@ public class Animal extends Card
     private int m_bloodCost;
     private int m_boneCost;
     private ArrayList<AttackSigil> m_attackSigils;
+    private ArrayList<SacrificeSigil> m_sacrificeSigils;
 
     public Animal(String name, int hp, int ad, int blood, int bone, ArrayList<AttackSigil> attackSigils)
     {
@@ -31,6 +34,7 @@ public class Animal extends Card
         this.m_attackSigils = new ArrayList<>(other.getAttackSigils());
     }
 
+    @Override
     public int getAd()
     {
         return m_ad;
@@ -48,7 +52,13 @@ public class Animal extends Card
         return m_boneCost;
     }
 
-    public java.util.List<sigils.AttackSigil> getAttackSigils()
+    @Override
+    public boolean isSacrificable()
+    {
+        return true;
+    }
+
+    public ArrayList<AttackSigil> getAttackSigils()
     {
         return m_attackSigils;
     }
@@ -57,5 +67,4 @@ public class Animal extends Card
     {
         return new AttackContext(this.m_ad, -1);
     }
-
 }
