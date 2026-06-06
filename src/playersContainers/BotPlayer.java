@@ -3,6 +3,8 @@ package playersContainers;
 import cardsHierarchy.Animal;
 import cardsHierarchy.Card;
 import sigils.DamageDealtSigil;
+import sigils.DefenseSigil;
+import sigils.StinkySigil;
 import sigils.TouchOfDeathSigil;
 
 import java.util.ArrayList;
@@ -15,12 +17,12 @@ public class BotPlayer extends Player
     {
         super();
         m_queueSlots = new Card[4];
-        ArrayList<DamageDealtSigil> test = new ArrayList<DamageDealtSigil>();
-        test.add(new TouchOfDeathSigil());
-        m_queueSlots[0] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-        m_queueSlots[1] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-        m_queueSlots[2] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-        m_queueSlots[3] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        ArrayList<DefenseSigil> test = new ArrayList<DefenseSigil>();
+        test.add(new StinkySigil());
+        m_queueSlots[0] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
+        m_queueSlots[1] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
+        m_queueSlots[2] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
+        m_queueSlots[3] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
     }
 
     public void playTurn()

@@ -76,6 +76,9 @@ public class GameView
     {
         System.out.println("\n================================================");
         System.out.println("Balance (Score) : " + game.getScore() + " (Objectif : 5 ou -5)");
+
+        System.out.println("Os disponibles  : " + game.getHumanPlayer().getBones());
+
         System.out.println("------------------------------------------------");
         displaySlots(game);
         System.out.println("------------------------------------------------");

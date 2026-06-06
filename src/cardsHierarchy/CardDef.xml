@@ -103,4 +103,13 @@
         <damageDealtSigil>TouchOfDeath</damageDealtSigil>
     </animal>
 
+    <animal id="punaise">
+        <name>Punaise</name>
+        <hp>2</hp>
+        <ad>1</ad>
+        <blood>0</blood>
+        <bone>2</bone>
+        <defenseSigil>Stinky</defenseSigil>
+    </animal>
+
 </cards>

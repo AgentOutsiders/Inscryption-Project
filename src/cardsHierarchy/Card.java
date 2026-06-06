@@ -15,7 +15,6 @@ public abstract class Card
 
     public Card(String name, int hp)
     {
-
         this.m_name = name;
         this.m_hp = hp;
     }
@@ -70,8 +69,27 @@ public abstract class Card
         return new ArrayList<>();
     }
 
+    public java.util.ArrayList<sigils.DefenseSigil> getDefenseSigils()
+    {
+        return new ArrayList<>();
+    }
+
     public int getAd()
     {
         return 0;
+    }
+
+    public int getAge()
+    {
+        return 0;
+    }
+    public void grow()
+    {
+
+    }
+
+    public ArrayList<sigils.TurnStartSigil> getTurnStartSigils()
+    {
+        return new java.util.ArrayList<>();
     }
 }

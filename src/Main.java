@@ -12,7 +12,7 @@ public class Main
         for(int i = 0; i < 5; i++)
         {
             playerDeckIds.add("ecureuil");
-            playerDeckIds.add("vipere");
+            playerDeckIds.add("louveteau");
         }
         //playerDeckIds.add("grizzly");
         //playerDeckIds.add("chat");

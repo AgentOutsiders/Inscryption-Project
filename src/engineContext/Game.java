@@ -100,10 +100,18 @@ public class Game
         }
 
         Card defender = m_botPlayer.getCardAt(context.getTargetColumn());
+
+        if (defender != null)
+        {
+            for (sigils.DefenseSigil sigil : defender.getDefenseSigils())
+            {
+                sigil.modifyEnemyAttack(context);
+            }
+        }
+
         if (context.getIgnoreCards() || defender == null)
         {
             m_score += context.getDamage();
-            // On stocke le message au lieu de l'afficher
             m_battleLogs.add(" -> Votre " + attacker.getName() + " attaque directement et inflige " + context.getDamage() + " points au score !");
         }
         else
@@ -149,7 +157,15 @@ public class Game
             sigil.modifyAttack(context);
         }
 
-        Card defender = m_humanPlayer.getCardAt(context.getTargetColumn());
+        Card defender = m_botPlayer.getCardAt(context.getTargetColumn());
+        if (defender != null)
+        {
+            for (sigils.DefenseSigil sigil : defender.getDefenseSigils())
+            {
+                sigil.modifyEnemyAttack(context);
+            }
+        }
+
         if (context.getIgnoreCards() || defender == null)
         {
             m_score -= context.getDamage();
