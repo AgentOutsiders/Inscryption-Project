@@ -1,7 +1,9 @@
 package view;
 
+import cardsHierarchy.*;
 import engineContext.Game;
-import cardsHierarchy.Card;
+
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class GameView
@@ -33,12 +35,12 @@ public class GameView
         if (game.getScore() >= 5)
         {
             System.out.println("Victoire ! Vous avez remporté ce match.");
-            return true; // Victoire
+            return true;
         }
         else
         {
             System.out.println("Défaite... Votre âme m'appartient.");
-            return false; // Défaite
+            return false;
         }
     }
 
@@ -148,7 +150,6 @@ public class GameView
 
             if (parts[0].equals("fin"))
             {
-                // Obligation de piocher avant de finir son tour !
                 if (!hasDrawnThisTurn)
                 {
                     System.out.println("Erreur : Vous devez piocher une carte avant de terminer votre tour !");
@@ -170,7 +171,7 @@ public class GameView
                     if(player.drawCardFromStack()) {
                         System.out.println("Vous avez pioché une carte !");
 
-                        hasDrawnThisTurn = true; // On verrouille la pioche pour ce tour
+                        hasDrawnThisTurn = true;
                         displayMatchState(game);
                     }
                     else
@@ -186,7 +187,6 @@ public class GameView
                     int cardIndex = Integer.parseInt(parts[1]);
                     int col = Integer.parseInt(parts[2]);
 
-                    // On regarde le coût de la carte pour savoir si on doit demander des sacrifices
                     Card c = player.getHand().getCard(cardIndex);
                     java.util.ArrayList<Integer> sacrifices = new java.util.ArrayList<>();
 
@@ -201,11 +201,10 @@ public class GameView
                         }
                     }
 
-                    // On passe les infos au modèle (HumanPlayer) qui va faire les calculs
                     player.playCard(cardIndex, col, sacrifices);
 
                     System.out.println("Carte placée avec succès !");
-                    displayMatchState(game); // On rafraîchit l'écran
+                    displayMatchState(game);
                 }
                 catch (NumberFormatException e)
                 {
@@ -213,10 +212,45 @@ public class GameView
                 }
                 catch (Exception e)
                 {
-                    // Si HumanPlayer lève une erreur de logique, on l'affiche ici
                     System.out.println("Erreur : " + e.getMessage());
                 }
             }
         }
+    }
+
+    public void visitSacrificeStone(ArrayList<Animal> deck)
+    {
+        System.out.println("\n=== PIERRE DE SACRIFICE ===");
+        System.out.println("Transférez les pouvoirs d'une carte à une autre (la première sera détruite).");
+
+        for (int i = 0; i < deck.size(); i++)
+        {
+            Animal a = deck.get(i);
+            System.out.println("  " + i + ". " + a.getName() + " (PV:" + a.getHp() + " | ATT:" + a.getAd() + ")");
+        }
+
+        System.out.print("Entrez le numéro de la carte à SACRIFIER (-1 pour passer) > ");
+        int sacIndex = -1;
+        try { sacIndex = Integer.parseInt(m_scanner.nextLine().trim()); } catch (Exception e) {}
+
+        if (sacIndex < 0 || sacIndex >= deck.size()) return;
+
+        System.out.print("Entrez le numéro de la carte qui RECEVRA les pouvoirs > ");
+        int recIndex = -1;
+        try { recIndex = Integer.parseInt(m_scanner.nextLine().trim()); } catch (Exception e) {}
+
+        if (recIndex < 0 || recIndex >= deck.size() || recIndex == sacIndex)
+        {
+            System.out.println("Cible invalide. Rituel annulé.");
+            return;
+        }
+
+        Animal sacrificed = deck.get(sacIndex);
+        Animal receiver = deck.get(recIndex);
+
+        receiver.absorbSigils(sacrificed);
+        deck.remove(sacrificed);
+
+        System.out.println("\n[Rituel terminé] -> Votre " + receiver.getName() + " a absorbé les pouvoirs !");
     }
 }

@@ -137,4 +137,14 @@ public class Animal extends Card
     {
         return m_turnEndSigils;
     }
+
+    public void absorbSigils(Animal other)
+    {
+        this.m_attackSigils.addAll(other.getAttackSigils());
+        this.m_sacrificeSigils.addAll(other.getSacrificeSigils());
+        this.m_damageDealtSigils.addAll(other.getDamageDealtSigils());
+        this.m_defenseSigils.addAll(other.getDefenseSigils());
+        this.m_turnStartSigils.addAll(other.getTurnStartSigils());
+        this.m_turnEndSigils.addAll(other.getTurnEndSigils());
+    }
 }

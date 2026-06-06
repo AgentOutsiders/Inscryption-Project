@@ -20,7 +20,7 @@ public class Game
     private HumanPlayer m_humanPlayer;
     private ArrayList<String> m_battleLogs;
 
-    public Game(ArrayList<String> playerDeckIds)
+    public Game(ArrayList<cardsHierarchy.Animal> masterDeck)
     {
         m_score = 0;
         m_battleLogs = new java.util.ArrayList<>();
@@ -28,16 +28,16 @@ public class Game
         m_botPlayer = new BotPlayer();
         m_humanPlayer = new HumanPlayer();
 
-        ArrayList<cardsHierarchy.Card> initialDeck = new java.util.ArrayList<>();
-        for (String id : playerDeckIds)
+        ArrayList<cardsHierarchy.Card> initialDeck = new ArrayList<>();
+        for (cardsHierarchy.Animal a : masterDeck)
         {
-            initialDeck.add(m_cardFactory.createAnimal(id));
+            initialDeck.add(new cardsHierarchy.Animal(a));
         }
         m_humanPlayer.setupDeck(initialDeck);
 
-        ArrayList<cardsHierarchy.Card> botDeck = new java.util.ArrayList<>();
+        ArrayList<Card> botDeck = new ArrayList<>();
         String[] botChoices = {"loup", "grizzly", "hermine", "corbeau", "coyote", "moineau"};
-        Random rand = new java.util.Random();
+        Random rand = new Random();
         for (int i = 0; i < 15; i++)
         {
             botDeck.add(m_cardFactory.createAnimal(botChoices[rand.nextInt(botChoices.length)]));

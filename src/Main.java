@@ -1,5 +1,7 @@
 import engineContext.Game;
 import view.GameView;
+import engineContext.CardFactory;
+import cardsHierarchy.Animal;
 import java.util.ArrayList;
 
 public class Main
@@ -7,31 +9,27 @@ public class Main
     public static void main(String[] args)
     {
         GameView view = new GameView();
+        CardFactory factory = new CardFactory();
 
-        ArrayList<String> playerDeckIds = new ArrayList<>();
-        for(int i = 0; i < 5; i++)
-        {
-            playerDeckIds.add("ecureuil");
-            playerDeckIds.add("louveteau");
-        }
-        //playerDeckIds.add("grizzly");
-        //playerDeckIds.add("chat");
-        //playerDeckIds.add("chat");
-        //playerDeckIds.add("chat");
-        //playerDeckIds.add("chat");
+        ArrayList<Animal> playerDeck = new ArrayList<>();
+        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("ecureuil"));
+        playerDeck.add(factory.createAnimal("loup"));
+        playerDeck.add(factory.createAnimal("loup"));
+        playerDeck.add(factory.createAnimal("hermine"));
+        playerDeck.add(factory.createAnimal("coyote"));
+        playerDeck.add(factory.createAnimal("grizzly"));
 
         System.out.println("================================================");
         System.out.println("Bienvenue dans la cabane...");
         System.out.println("Survivez à 3 matchs et gardez votre âme.");
 
-        // La boucle des 3 matchs
         for(int match = 1; match <= 3; match++)
         {
             System.out.println("\n================================================");
             System.out.println("          DÉBUT DU MATCH " + match + " / 3");
             System.out.println("================================================");
 
-            Game game = new Game(playerDeckIds);
+            Game game = new Game(playerDeck);
             boolean won = view.start(game);
 
             if (!won)
@@ -40,11 +38,16 @@ public class Main
                 return;
             }
 
+            if (match < 3)
+            {
+                view.visitSacrificeStone(playerDeck);
+            }
+
             if (match == 2)
             {
-                String newCard = view.draftNewCard();
-                playerDeckIds.add(newCard);
-                System.out.println(" -> " + newCard + " ajouté à votre deck !");
+                String newCardId = view.draftNewCard();
+                playerDeck.add(factory.createAnimal(newCardId));
+                System.out.println(" -> " + newCardId + " ajouté à votre deck !");
             }
         }
 
