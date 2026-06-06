@@ -1,8 +1,6 @@
 package cardsHierarchy;
 
-import sigils.AttackSigil;
-import sigils.DamageDealtSigil;
-import sigils.SacrificeSigil;
+import sigils.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +52,7 @@ public abstract class Card
         return false;
     }
 
-    public java.util.ArrayList<SacrificeSigil> getSacrificeSigils()
+    public ArrayList<SacrificeSigil> getSacrificeSigils()
     {
         return new ArrayList<>();
     }
@@ -64,12 +62,12 @@ public abstract class Card
         return false;
     }
 
-    public java.util.ArrayList<DamageDealtSigil> getDamageDealtSigils()
+    public ArrayList<DamageDealtSigil> getDamageDealtSigils()
     {
         return new ArrayList<>();
     }
 
-    public java.util.ArrayList<sigils.DefenseSigil> getDefenseSigils()
+    public ArrayList<DefenseSigil> getDefenseSigils()
     {
         return new ArrayList<>();
     }
@@ -83,12 +81,18 @@ public abstract class Card
     {
         return 0;
     }
+
     public void grow()
     {
 
     }
 
-    public ArrayList<sigils.TurnStartSigil> getTurnStartSigils()
+    public ArrayList<TurnStartSigil> getTurnStartSigils()
+    {
+        return new java.util.ArrayList<>();
+    }
+
+    public ArrayList<TurnEndSigil> getTurnEndSigils()
     {
         return new java.util.ArrayList<>();
     }

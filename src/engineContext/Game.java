@@ -4,7 +4,10 @@ import playersContainers.BotPlayer;
 import playersContainers.HumanPlayer;
 import cardsHierarchy.Animal;
 import cardsHierarchy.Card;
+import playersContainers.Player;
 import sigils.AttackSigil;
+import sigils.TurnEndSigil;
+import sigils.TurnStartSigil;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -60,12 +63,18 @@ public class Game
 
     public void playRound()
     {
-        // 1. Phase du joueur humain
+        triggerTurnStart(m_humanPlayer);
+        triggerTurnStart(m_botPlayer);
+
+        // 1. joueur
         resolvePlayerAttacks();
 
-        // 2. Phase du Bot
+        // 2. Bot
         m_botPlayer.playTurn();
         resolveBotAttacks();
+
+        triggerTurnEnd(m_humanPlayer);
+        triggerTurnEnd(m_botPlayer);
     }
 
     public HumanPlayer getHumanPlayer()
@@ -157,7 +166,7 @@ public class Game
             sigil.modifyAttack(context);
         }
 
-        Card defender = m_botPlayer.getCardAt(context.getTargetColumn());
+        Card defender = m_humanPlayer.getCardAt(context.getTargetColumn());
         if (defender != null)
         {
             for (sigils.DefenseSigil sigil : defender.getDefenseSigils())
@@ -224,5 +233,42 @@ public class Game
     public void clearBattleLogs()
     {
         m_battleLogs.clear();
+    }
+
+    public void transformCard(Player player, int col, String newCardId)
+    {
+        cardsHierarchy.Card newCard = m_cardFactory.createAnimal(newCardId);
+        player.setCardAt(col, newCard);
+        m_battleLogs.add("Une carte s'est transformée en " + newCard.getName() + " !");
+    }
+
+    private void triggerTurnStart(Player player)
+    {
+        for (int col = 0; col < 4; col++)
+        {
+            Card c = player.getCardAt(col);
+            if (c != null)
+            {
+                for (TurnStartSigil sigil : c.getTurnStartSigils())
+                {
+                    sigil.onTurnStart(c, player, this, col);
+                }
+            }
+        }
+    }
+
+    private void triggerTurnEnd(Player player)
+    {
+        for (int col = 0; col < 4; col++)
+        {
+            Card c = player.getCardAt(col);
+            if (c != null)
+            {
+                for (TurnEndSigil sigil : c.getTurnEndSigils())
+                {
+                    sigil.onTurnEnd(c, player, this, col);
+                }
+            }
+        }
     }
 }

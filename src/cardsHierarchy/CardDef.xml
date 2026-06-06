@@ -76,6 +76,7 @@
         <ad>1</ad>
         <blood>1</blood>
         <bone>0</bone>
+        <turnStartSigil>Growth</turnStartSigil>
     </animal>
 
     <animal id="loup">
@@ -84,14 +85,6 @@
         <ad>3</ad>
         <blood>2</blood>
         <bone>0</bone>
-    </animal>
-
-    <animal id="punaise">
-        <name>Punaise</name>
-        <hp>2</hp>
-        <ad>1</ad>
-        <blood>0</blood>
-        <bone>2</bone>
     </animal>
 
     <animal id="vipere">
@@ -110,6 +103,15 @@
         <blood>0</blood>
         <bone>2</bone>
         <defenseSigil>Stinky</defenseSigil>
+    </animal>
+
+    <animal id="elan">
+        <name>Elan</name>
+        <hp>4</hp>
+        <ad>2</ad>
+        <blood>2</blood>
+        <bone>0</bone>
+        <turnEndSigil>Runner</turnEndSigil>
     </animal>
 
 </cards>

@@ -1,10 +1,7 @@
 package cardsHierarchy;
 
 import engineContext.AttackContext;
-import sigils.AttackSigil;
-import sigils.DamageDealtSigil;
-import sigils.DefenseSigil;
-import sigils.SacrificeSigil;
+import sigils.*;
 
 import java.util.ArrayList;
 
@@ -20,7 +17,8 @@ public class Animal extends Card
     private ArrayList<SacrificeSigil> m_sacrificeSigils;
     private ArrayList<DamageDealtSigil> m_damageDealtSigils;
     private ArrayList<DefenseSigil> m_defenseSigils;
-    private ArrayList<sigils.TurnStartSigil> m_turnStartSigils;
+    private ArrayList<TurnStartSigil> m_turnStartSigils;
+    private ArrayList<TurnEndSigil> m_turnEndSigils;
 
 
     public Animal(String name, int hp, int ad, int blood, int bone,
@@ -28,7 +26,8 @@ public class Animal extends Card
                   ArrayList<SacrificeSigil> sacrificeSigils,
                   ArrayList<DamageDealtSigil> damageDealtSigils,
                   ArrayList<DefenseSigil> defenseSigils,
-                  ArrayList<TurnStartSigil> turnStartSigils)
+                  ArrayList<TurnStartSigil> turnStartSigils,
+                  ArrayList<TurnEndSigil> turnEndSigils)
     {
         super(name, hp);
         this.m_ad = ad;
@@ -38,6 +37,8 @@ public class Animal extends Card
         this.m_sacrificeSigils = sacrificeSigils;
         this.m_damageDealtSigils = damageDealtSigils;
         this.m_defenseSigils = defenseSigils;
+        this.m_turnStartSigils = turnStartSigils;
+        this.m_turnEndSigils = turnEndSigils;
     }
 
     public Animal(Animal other)
@@ -51,6 +52,8 @@ public class Animal extends Card
         this.m_sacrificeSigils = new ArrayList<>(other.getSacrificeSigils());
         this.m_damageDealtSigils = new ArrayList<>(other.getDamageDealtSigils());
         this.m_defenseSigils = new ArrayList<>(other.getDefenseSigils());
+        this.m_turnStartSigils = new ArrayList<>(other.getTurnStartSigils());
+        this.m_turnEndSigils = new ArrayList<>(other.getTurnEndSigils());
     }
 
     @Override
@@ -95,7 +98,7 @@ public class Animal extends Card
     }
 
     @Override
-    public java.util.ArrayList<DamageDealtSigil> getDamageDealtSigils()
+    public ArrayList<DamageDealtSigil> getDamageDealtSigils()
     {
         return m_damageDealtSigils;
     }
@@ -109,5 +112,29 @@ public class Animal extends Card
     public ArrayList<DefenseSigil> getDefenseSigils()
     {
         return m_defenseSigils;
+    }
+
+    @Override
+    public int getAge()
+    {
+        return m_age;
+    }
+
+    @Override
+    public void grow()
+    {
+        m_age++;
+    }
+
+    @Override
+    public ArrayList<TurnStartSigil> getTurnStartSigils()
+    {
+        return m_turnStartSigils;
+    }
+
+    @Override
+    public ArrayList<TurnEndSigil> getTurnEndSigils()
+    {
+        return m_turnEndSigils;
     }
 }

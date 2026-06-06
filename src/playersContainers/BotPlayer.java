@@ -17,12 +17,6 @@ public class BotPlayer extends Player
     {
         super();
         m_queueSlots = new Card[4];
-        ArrayList<DefenseSigil> test = new ArrayList<DefenseSigil>();
-        test.add(new StinkySigil());
-        m_queueSlots[0] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
-        m_queueSlots[1] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
-        m_queueSlots[2] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
-        m_queueSlots[3] = new Animal("euh", 500, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), test);
     }
 
     public void playTurn()
