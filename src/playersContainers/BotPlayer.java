@@ -8,6 +8,7 @@ import sigils.StinkySigil;
 import sigils.TouchOfDeathSigil;
 
 import java.util.ArrayList;
+import java.util.Random;
 
 public class BotPlayer extends Player
 {
@@ -19,23 +20,39 @@ public class BotPlayer extends Player
         m_queueSlots = new Card[4];
     }
 
+
     public void playTurn()
     {
         advanceQueue();
 
+        ArrayList<Integer> emptyQueueSlots = new ArrayList<>();
         for (int i = 0; i < 4; i++)
         {
             if (m_queueSlots[i] == null)
             {
-                drawCardFromStack();
+                emptyQueueSlots.add(i);
+            }
+        }
 
-                if (getHand().getSize() > 0)
+        if (!emptyQueueSlots.isEmpty())
+        {
+            Random rand = new Random();
+
+            int cardsToPlay = rand.nextInt(2) + 1;
+            cardsToPlay = Math.min(cardsToPlay, emptyQueueSlots.size());
+
+            for (int i = 0; i < cardsToPlay; i++)
+            {
+                if (drawCardFromStack() && getHand().getSize() > 0)
                 {
-                    cardsHierarchy.Card c = getHand().getCard(0);
-
-                    m_queueSlots[i] = c;
-
+                    Card c = getHand().getCard(0);
                     getHand().removeCard(0);
+
+                    int randomIndex = rand.nextInt(emptyQueueSlots.size());
+                    int slot = emptyQueueSlots.get(randomIndex);
+                    emptyQueueSlots.remove(randomIndex);
+
+                    m_queueSlots[slot] = c;
                 }
             }
         }
@@ -54,6 +71,6 @@ public class BotPlayer extends Player
 
     public Card getQueueCardAt(int i)
     {
-        return m_queueSlots[0];
+        return m_queueSlots[i];
     }
 }
