@@ -7,6 +7,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
+//bro why so many import for xml again
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.InputStream;
@@ -16,94 +17,105 @@ import java.util.Map;
 
 public class CardFactory
 {
-    private final Map<String, Animal> m_animalCatalog;
+    //dico for animal and obstacle
+    private final Map<String, Animal>   m_animalCatalog;
     private final Map<String, Obstacle> m_obstacleCatalog;
 
-    private final Map<String, AttackSigil> m_attackSigilRegistry;
-    private final Map<String, SacrificeSigil> m_sacrificeSigilRegistry;
+    //now we have 6 registri one for each sigil type, before it was only one
+    private final Map<String, AttackSigil>      m_attackSigilRegistry;
+    private final Map<String, SacrificeSigil>   m_sacrificeSigilRegistry;
     private final Map<String, DamageDealtSigil> m_damageDealtSigilRegistry;
-    private final Map<String, DefenseSigil> m_defenseSigilRegistry;
-    private final Map<String, TurnStartSigil> m_turnStartSigilRegistry;
-    private final Map<String, TurnEndSigil> m_turnEndSigilRegistry;
+    private final Map<String, DefenseSigil>     m_defenseSigilRegistry;
+    private final Map<String, TurnStartSigil>   m_turnStartSigilRegistry;
+    private final Map<String, TurnEndSigil>     m_turnEndSigilRegistry;
 
-    private boolean m_xmlLoaded;
+    private boolean m_xmlLoaded;//verfi if xml loaded
 
     public CardFactory()
     {
-        m_animalCatalog = new HashMap<>();
+        //creat all the dico
+        m_animalCatalog   = new HashMap<>();
         m_obstacleCatalog = new HashMap<>();
 
-        m_attackSigilRegistry = new HashMap<>();
-        m_sacrificeSigilRegistry = new HashMap<>();
+        //creat all the 6 sigil registri
+        m_attackSigilRegistry      = new HashMap<>();
+        m_sacrificeSigilRegistry   = new HashMap<>();
         m_damageDealtSigilRegistry = new HashMap<>();
-        m_defenseSigilRegistry = new HashMap<>();
-        m_turnStartSigilRegistry = new HashMap<>();
-        m_turnEndSigilRegistry = new HashMap<>();
+        m_defenseSigilRegistry     = new HashMap<>();
+        m_turnStartSigilRegistry   = new HashMap<>();
+        m_turnEndSigilRegistry     = new HashMap<>();
 
-
-        m_xmlLoaded = false;
+        m_xmlLoaded = false;//not loaded yet
 
         try
         {
-            loadXML();
+            loadXML();//try to load the xml
             m_xmlLoaded = true;
         }
         catch (Exception e)
         {
-            // Échec du chargement XML.
+            //if xml dont load whe skip and use the alternativ fallback
             m_xmlLoaded = false;
         }
     }
 
+    //
+    //charge the xml
+    //
     private void loadXML() throws Exception
     {
-        InputStream is = getClass().getClassLoader().getResourceAsStream("cardsHierarchy/CardDef.xml");
+        InputStream is = getClass().getClassLoader().getResourceAsStream("cardsHierarchy/CardDef.xml");//try to get the xml
 
         if (is == null)
         {
-            throw new RuntimeException("CardDef.xml introuvable dans le classpath.");
+            throw new RuntimeException("CardDef.xml not located in classpath.");//eror message
         }
 
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.parse(is);
-        doc.getDocumentElement().normalize();
+        doc.getDocumentElement().normalize();//clean the xml from space and more
 
-        // 1. Chargement des obstacles
+        //obstacle moment
         NodeList obstacles = doc.getElementsByTagName("obstacle");
         for (int i = 0; i < obstacles.getLength(); i++)
         {
-            Element el = (Element) obstacles.item(i);
-            String id = el.getAttribute("id");
-            String name = getText(el, "name");
-            int hp = getInt(el, "hp");
+            Element el   = (Element) obstacles.item(i);
+            String  id   = el.getAttribute("id");
+            String  name = getText(el, "name");
+            int     hp   = getInt(el, "hp");
 
             m_obstacleCatalog.put(id, new Obstacle(name, hp));
         }
 
-        // 2. Chargement des animaux
+        //animaul moment
         NodeList animals = doc.getElementsByTagName("animal");
         for (int i = 0; i < animals.getLength(); i++)
         {
-            Element el = (Element) animals.item(i);
-            String id = el.getAttribute("id");
-            String name = getText(el, "name");
-            int hp = getInt(el, "hp");
-            int ad = getInt(el, "ad");
-            int blood = getInt(el, "blood");
-            int bone = getInt(el, "bone");
+            Element el    = (Element) animals.item(i);
+            String  id    = el.getAttribute("id");
+            String  name  = getText(el, "name");
+            int     hp    = getInt(el, "hp");
+            int     ad    = getInt(el, "ad");
+            int     blood = getInt(el, "blood");
+            int     bone  = getInt(el, "bone");
 
-            ArrayList<AttackSigil> attackSigils = buildAttackSigils(el);
-            ArrayList<SacrificeSigil> sacrificeSigils = buildSacrificeSigils(el);
+            //build all 6 sigil liste for the animaul
+            ArrayList<AttackSigil>      attackSigils      = buildAttackSigils(el);
+            ArrayList<SacrificeSigil>   sacrificeSigils   = buildSacrificeSigils(el);
             ArrayList<DamageDealtSigil> damageDealtSigils = buildDamageDealtSigils(el);
-            ArrayList<DefenseSigil> defenseSigils = buildDefenseSigils(el);
-            ArrayList<TurnStartSigil> turnStartSigils = buildTurnStartSigils(el);
-            ArrayList<TurnEndSigil> turnEndSigils = buildTurnEndSigils(el);
-
+            ArrayList<DefenseSigil>     defenseSigils     = buildDefenseSigils(el);
+            ArrayList<TurnStartSigil>   turnStartSigils   = buildTurnStartSigils(el);
+            ArrayList<TurnEndSigil>     turnEndSigils     = buildTurnEndSigils(el);
 
             m_animalCatalog.put(id, new Animal(name, hp, ad, blood, bone, attackSigils, sacrificeSigils, damageDealtSigils, defenseSigils, turnStartSigils, turnEndSigils));
         }
     }
 
+    //
+    //sigil moment, one method for each type now
+    //
+
+    //build the atack sigil liste for a animaul
     private ArrayList<AttackSigil> buildAttackSigils(Element animalElement) throws Exception
     {
         ArrayList<AttackSigil> result = new ArrayList<>();
@@ -111,11 +123,11 @@ public class CardFactory
 
         for (int i = 0; i < sigilNodes.getLength(); i++)
         {
-            String sigilName = sigilNodes.item(i).getTextContent().trim();
+            String sigilName = sigilNodes.item(i).getTextContent().trim();//reade sigil and clean
 
             if (!m_attackSigilRegistry.containsKey(sigilName))
             {
-                m_attackSigilRegistry.put(sigilName, (AttackSigil) instantiateSigil(sigilName));
+                m_attackSigilRegistry.put(sigilName, (AttackSigil) instantiateSigil(sigilName));//if sigil not exist whe creat it
             }
 
             result.add(m_attackSigilRegistry.get(sigilName));
@@ -123,6 +135,7 @@ public class CardFactory
         return result;
     }
 
+    //build the defens sigil liste for a animaul
     private ArrayList<DefenseSigil> buildDefenseSigils(Element animalElement) throws Exception
     {
         ArrayList<DefenseSigil> result = new ArrayList<>();
@@ -141,6 +154,7 @@ public class CardFactory
         return result;
     }
 
+    //build the sacrifis sigil liste for a animaul
     private ArrayList<SacrificeSigil> buildSacrificeSigils(Element animalElement) throws Exception
     {
         ArrayList<SacrificeSigil> result = new ArrayList<>();
@@ -160,6 +174,7 @@ public class CardFactory
         return result;
     }
 
+    //build the damage dealed sigil liste for a animaul
     private ArrayList<DamageDealtSigil> buildDamageDealtSigils(Element animalElement) throws Exception
     {
         ArrayList<DamageDealtSigil> result = new ArrayList<>();
@@ -179,6 +194,7 @@ public class CardFactory
         return result;
     }
 
+    //build the turn start sigil liste for a animaul
     private ArrayList<TurnStartSigil> buildTurnStartSigils(Element animalElement) throws Exception
     {
         ArrayList<TurnStartSigil> result = new ArrayList<>();
@@ -198,6 +214,7 @@ public class CardFactory
         return result;
     }
 
+    //build the turn end sigil liste for a animaul
     private ArrayList<TurnEndSigil> buildTurnEndSigils(Element animalElement) throws Exception
     {
         ArrayList<TurnEndSigil> result = new ArrayList<>();
@@ -217,36 +234,41 @@ public class CardFactory
         return result;
     }
 
+    //creat the sigil with class.forname, someone told me to use it :)
     private Object instantiateSigil(String sigilName) throws Exception
     {
-        String className = "sigils." + sigilName + "Sigil";
+        String className = "sigils." + sigilName + "Sigil";//creat the full class name
         Class<?> clazz = Class.forName(className);
         return clazz.getDeclaredConstructor().newInstance();
     }
 
-    public Animal createAnimal(String id)
+    //
+    //creat the card
+    //
+
+    public Animal createAnimal(String id)//i get a string for the name of the card i need to creat
     {
-        if (m_xmlLoaded)
+        if (m_xmlLoaded)//true = loaded / false = not loaded
         {
-            Animal modele = m_animalCatalog.get(id.toLowerCase());
+            Animal modele = m_animalCatalog.get(id.toLowerCase());//recherche the id in the dico
             if (modele == null)
             {
-                throw new IllegalArgumentException("Animal inconnu dans le XML : " + id);
+                throw new IllegalArgumentException("Animal not know in xml : " + id);
             }
             return new Animal(modele);
         }
 
-        // Si le XML n'a pas pu être chargé
+        //fallback if no xml bobolo, all sigil liste are emty
         switch (id.toLowerCase())
         {
-            case "loup":      return new Animal("Loup",     2, 3, 2, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "ecureuil":  return new Animal("Ecureuil", 1, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "hermine":   return new Animal("Hermine",  3, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "grizzly":   return new Animal("Grizzly",  6, 4, 3, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "chat":      return new Animal("Chat",     1, 0, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "coyote":    return new Animal("Coyote",   1, 2, 0, 4, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "louveteau": return new Animal("Louveteau",1, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-            case "punaise":   return new Animal("Punaise",  2, 1, 0, 2, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "loup":      return new Animal("Loup",      2, 3, 2, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "ecureuil":  return new Animal("Ecureuil",  1, 0, 0, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "hermine":   return new Animal("Hermine",   3, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "grizzly":   return new Animal("Grizzly",   6, 4, 3, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "chat":      return new Animal("Chat",      1, 0, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "coyote":    return new Animal("Coyote",    1, 2, 0, 4, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "louveteau": return new Animal("Louveteau", 1, 1, 1, 0, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            case "punaise":   return new Animal("Punaise",   2, 1, 0, 2, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
             default:          return null;
         }
     }
@@ -258,13 +280,14 @@ public class CardFactory
             Obstacle modele = m_obstacleCatalog.get(id.toLowerCase());
             if (modele == null)
             {
-                throw new IllegalArgumentException("Obstacle inconnu dans le XML : " + id);
+                throw new IllegalArgumentException("Obstacle not know in xml : " + id);
             }
 
-            // ATTENTION : Nécessite un constructeur par copie dans Obstacle !
+            //need copy constructer in obstacle for this to work
             return new Obstacle(modele);
         }
 
+        //fallback cuz no xml
         switch (id.toLowerCase())
         {
             case "rocher": return new Obstacle("Rocher", 5);
@@ -273,14 +296,15 @@ public class CardFactory
         }
     }
 
-    // --- UTILITAIRES XML ---
-
+    //
+    //xml utility, used to not make repetitionne
+    //
     private String getText(Element parent, String tag)
     {
         NodeList list = parent.getElementsByTagName(tag);
         if (list.getLength() == 0)
         {
-            return "";
+            return "";//tag not found so return emty string
         }
         return list.item(0).getTextContent().trim();
     }
@@ -290,7 +314,7 @@ public class CardFactory
         String val = getText(parent, tag);
         if (val.isEmpty())
         {
-            return 0;
+            return 0;//if emty just return 0
         }
         return Integer.parseInt(val);
     }

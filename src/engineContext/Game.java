@@ -12,22 +12,26 @@ import sigils.TurnStartSigil;
 import java.util.ArrayList;
 import java.util.Random;
 
+//the main game class, it handle evry thing that happen in a match
 public class Game
 {
-    private int m_score;
-    private CardFactory m_cardFactory;
-    private BotPlayer m_botPlayer;
-    private HumanPlayer m_humanPlayer;
-    private ArrayList<String> m_battleLogs;
+    //all the stuf the game need to work
+    private int               m_score;
+    private CardFactory       m_cardFactory;
+    private BotPlayer         m_botPlayer;
+    private HumanPlayer       m_humanPlayer;
+    private ArrayList<String> m_battleLogs;//store all the combat mesage to show later
 
+    //constructer, take the player deck and setup evry thing
     public Game(ArrayList<cardsHierarchy.Animal> masterDeck)
     {
-        m_score = 0;
+        m_score      = 0;
         m_battleLogs = new java.util.ArrayList<>();
         m_cardFactory = new CardFactory();
-        m_botPlayer = new BotPlayer();
+        m_botPlayer   = new BotPlayer();
         m_humanPlayer = new HumanPlayer();
 
+        //copie the master deck so we dont modifie the original
         ArrayList<cardsHierarchy.Card> initialDeck = new ArrayList<>();
         for (cardsHierarchy.Animal a : masterDeck)
         {
@@ -35,7 +39,8 @@ public class Game
         }
         m_humanPlayer.setupDeck(initialDeck);
 
-        ArrayList<Card> botDeck = new ArrayList<>();
+        //creat a random bot deck with 15 card from the choices
+        ArrayList<Card> botDeck    = new ArrayList<>();
         String[] botChoices = {"loup", "grizzly", "hermine", "corbeau", "coyote", "moineau"};
         Random rand = new Random();
         for (int i = 0; i < 15; i++)
@@ -44,32 +49,35 @@ public class Game
         }
         m_botPlayer.setupDeck(botDeck);
 
-        for(int i = 0; i < 4; i++)
+        //draw 4 card at start for the player
+        for (int i = 0; i < 4; i++)
         {
             m_humanPlayer.drawCardFromStack();
         }
 
-        placeRandomObstacles();
+        placeRandomObstacles();//put some obstacle on the board at start
     }
 
+    //play the full match until somone win
     public boolean playMatch()
     {
         while (!checkVictory())
         {
             playRound();
         }
-        return m_score >= 5;
+        return m_score >= 5;//true = player win, false = bot win
     }
 
+    //one round, trigger start sigil then atack then end sigil
     public void playRound()
     {
         triggerTurnStart(m_humanPlayer);
         triggerTurnStart(m_botPlayer);
 
-        // 1. joueur
+        //player atack first
         resolvePlayerAttacks();
 
-        // 2. Bot
+        //then bot play and atack
         m_botPlayer.playTurn();
         resolveBotAttacks();
 
@@ -77,19 +85,23 @@ public class Game
         triggerTurnEnd(m_botPlayer);
     }
 
+    //return the human player, used by ui probaly
     public HumanPlayer getHumanPlayer()
     {
         return m_humanPlayer;
     }
 
+    //return the bot player
     public BotPlayer getBotPlayer()
     {
         return m_botPlayer;
     }
 
+    //loop all 4 colum and make player animal atack
     private void resolvePlayerAttacks()
     {
-        for (int col = 0; col < 4; col++) {
+        for (int col = 0; col < 4; col++)
+        {
             Card attacker = m_humanPlayer.getCardAt(col);
             if (attacker instanceof Animal)
             {
@@ -98,18 +110,21 @@ public class Game
         }
     }
 
+    //execute one player atack for one animal in one colum
     private void executePlayerAttack(Animal attacker, int col)
     {
-        AttackContext context = attacker.triggerAttack();
+        AttackContext context = attacker.triggerAttack();//creat the atack context
         context.setTargetColumn(col);
 
+        //let atack sigils modifie the atack before it land
         for (AttackSigil sigil : attacker.getAttackSigils())
         {
             sigil.modifyAttack(context);
         }
 
-        Card defender = m_botPlayer.getCardAt(context.getTargetColumn());
+        Card defender = m_botPlayer.getCardAt(context.getTargetColumn());//get who we atacking
 
+        //let defens sigil of the defender modifie the atack
         if (defender != null)
         {
             for (sigils.DefenseSigil sigil : defender.getDefenseSigils())
@@ -118,6 +133,7 @@ public class Game
             }
         }
 
+        //if we ignore card or no one is there, damage go to score
         if (context.getIgnoreCards() || defender == null)
         {
             m_score += context.getDamage();
@@ -127,6 +143,7 @@ public class Game
         {
             defender.takeDamage(context.getDamage());
 
+            //trigger damage dealed sigil if we actualy did damage
             if (context.getDamage() > 0)
             {
                 for (sigils.DamageDealtSigil sigil : attacker.getDamageDealtSigils())
@@ -137,16 +154,19 @@ public class Game
 
             m_battleLogs.add(" -> Votre " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
 
+            //if defender ded we remove it and give bone to player :)
             if (defender.isDead())
             {
                 m_battleLogs.add("    [!] Le " + defender.getName() + " adverse est mort !");
                 m_botPlayer.removeCardAt(context.getTargetColumn());
-                m_humanPlayer.addBones(1);
+                m_humanPlayer.addBones(1);//player get a bone when he kill somthing
             }
         }
     }
 
-    private void resolveBotAttacks() {
+    //loop all 4 colum and make bot animal atack
+    private void resolveBotAttacks()
+    {
         for (int col = 0; col < 4; col++)
         {
             Card attacker = m_botPlayer.getCardAt(col);
@@ -157,16 +177,19 @@ public class Game
         }
     }
 
+    //execute one bot atack, same as player but score go down insted of up
     private void executeBotAttack(Animal attacker, int col)
     {
-        AttackContext context = attacker.triggerAttack();
+        AttackContext context = attacker.triggerAttack();//creat the atack context
         context.setTargetColumn(col);
 
-        for (AttackSigil sigil : attacker.getAttackSigils()) {
+        //let atack sigils modifie the atack
+        for (AttackSigil sigil : attacker.getAttackSigils())
+        {
             sigil.modifyAttack(context);
         }
 
-        Card defender = m_humanPlayer.getCardAt(context.getTargetColumn());
+        Card defender = m_humanPlayer.getCardAt(context.getTargetColumn());//get who the bot is atacking
         if (defender != null)
         {
             for (sigils.DefenseSigil sigil : defender.getDefenseSigils())
@@ -175,39 +198,43 @@ public class Game
             }
         }
 
+        //if no one there or ignore card, score go down for player
         if (context.getIgnoreCards() || defender == null)
         {
             m_score -= context.getDamage();
             m_battleLogs.add(" -> Son " + attacker.getName() + " attaque directement et inflige " + context.getDamage() + " points au score !");
-        } else
+        }
+        else
         {
             defender.takeDamage(context.getDamage());
             m_battleLogs.add(" -> Son " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
             if (defender.isDead())
             {
                 m_battleLogs.add("    [!] Votre " + defender.getName() + " est mort !");
-                m_humanPlayer.removeCardAt(context.getTargetColumn());
+                m_humanPlayer.removeCardAt(context.getTargetColumn());//remove the ded card from player board
             }
         }
     }
 
+    //place 1 or 2 random obstacle on the board at start
     private void placeRandomObstacles()
     {
         java.util.Random rand = new java.util.Random();
 
-        int numObstacles = rand.nextInt(2) + 1;
+        int numObstacles = rand.nextInt(2) + 1;//1 or 2 obstacle, never 0
 
         for (int i = 0; i < numObstacles; i++)
         {
-            String type = rand.nextBoolean() ? "rocher" : "sapin";
+            String type = rand.nextBoolean() ? "rocher" : "sapin";//random type of obstacle
             cardsHierarchy.Card obstacle = m_cardFactory.createObstacle(type);
 
-            // Choix du côté du plateau
+            //random side of the board, can go to bot or player
             playersContainers.Player target = rand.nextBoolean() ? m_botPlayer : m_humanPlayer;
 
-            // Choix de la colonne
+            //random colum
             int col = rand.nextInt(4);
 
+            //only place if the slot is emty, we dont overide existing card
             if (target.getCardAt(col) == null)
             {
                 target.setCardAt(col, obstacle);
@@ -215,26 +242,31 @@ public class Game
         }
     }
 
+    //game is over when score reach 5 or -5
     public boolean checkVictory()
     {
         return Math.abs(m_score) >= 5;
     }
 
+    //return the current score
     public int getScore()
     {
         return m_score;
     }
 
+    //return the battle log liste
     public java.util.ArrayList<String> getBattleLogs()
     {
         return m_battleLogs;
     }
 
+    //clear the log, probaly use between round
     public void clearBattleLogs()
     {
         m_battleLogs.clear();
     }
 
+    //replace a card on the board by a new one, for sigil that transform card
     public void transformCard(Player player, int col, String newCardId)
     {
         cardsHierarchy.Card newCard = m_cardFactory.createAnimal(newCardId);
@@ -242,6 +274,7 @@ public class Game
         m_battleLogs.add("Une carte s'est transformée en " + newCard.getName() + " !");
     }
 
+    //trigger all turn start sigil for every card of a player
     private void triggerTurnStart(Player player)
     {
         for (int col = 0; col < 4; col++)
@@ -251,12 +284,13 @@ public class Game
             {
                 for (TurnStartSigil sigil : c.getTurnStartSigils())
                 {
-                    sigil.onTurnStart(c, player, this, col);
+                    sigil.onTurnStart(c, player, this, col);//pass evry thing the sigil might need
                 }
             }
         }
     }
 
+    //trigger all turn end sigil for every card of a player
     private void triggerTurnEnd(Player player)
     {
         for (int col = 0; col < 4; col++)
@@ -266,7 +300,7 @@ public class Game
             {
                 for (TurnEndSigil sigil : c.getTurnEndSigils())
                 {
-                    sigil.onTurnEnd(c, player, this, col);
+                    sigil.onTurnEnd(c, player, this, col);//pass evry thing the sigil might need
                 }
             }
         }

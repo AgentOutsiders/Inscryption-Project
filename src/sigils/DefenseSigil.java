@@ -3,6 +3,6 @@ import engineContext.AttackContext;
 
 public interface DefenseSigil
 {
-    // Modifie l'attaque de l'ennemi (qui est stockée dans le AttackContext)
+    //modifies enemy atk (stored in AttackContext)
     void modifyEnemyAttack(AttackContext context);
 }

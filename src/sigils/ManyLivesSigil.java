@@ -5,6 +5,6 @@ public class ManyLivesSigil implements SacrificeSigil
     @Override
     public boolean survivesSacrifice()
     {
-        return true;
+        return true;//cat moment he just dont die from sacrifice cuz its jesus
     }
 }

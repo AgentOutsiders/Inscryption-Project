@@ -12,12 +12,12 @@ public class Main
         CardFactory factory = new CardFactory();
 
         ArrayList<Animal> playerDeck = new ArrayList<>();
-        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("ecureuil"));
-        playerDeck.add(factory.createAnimal("loup"));
-        playerDeck.add(factory.createAnimal("loup"));
-        playerDeck.add(factory.createAnimal("hermine"));
-        playerDeck.add(factory.createAnimal("coyote"));
-        playerDeck.add(factory.createAnimal("grizzly"));
+        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("ecureuil"));//spam squirrel cuz we broke
+        playerDeck.add(factory.createAnimal("loup"));//big boy wolf
+        playerDeck.add(factory.createAnimal("loup"));//second wolf cuz why not
+        playerDeck.add(factory.createAnimal("hermine"));//small sneaky guy
+        playerDeck.add(factory.createAnimal("coyote"));//mid animal
+        playerDeck.add(factory.createAnimal("grizzly"));//big scary bear
 
         System.out.println("================================================");
         System.out.println("Bienvenue dans la cabane...");
@@ -34,25 +34,56 @@ public class Main
 
             if (!won)
             {
-                System.out.println("\nCampagne terminée. L'adversaire a éteint votre bougie.");
+                System.out.println("\nCampagne terminée. L'adversaire a éteint votre bougie.");//you dead bro
                 return;
             }
 
             if (match < 3)
             {
-                view.visitSacrificeStone(playerDeck);
+                view.visitSacrificeStone(playerDeck);//free upgrade or death lol
             }
 
             if (match == 2)
             {
                 String newCardId = view.draftNewCard();
                 playerDeck.add(factory.createAnimal(newCardId));
-                System.out.println(" -> " + newCardId + " ajouté à votre deck !");
+                System.out.println(" -> " + newCardId + " ajouté à votre deck !");//new card go brrrr
             }
         }
 
         System.out.println("\n================================================");
         System.out.println(" FÉLICITATIONS ! Vous avez remporté les 3 matchs !");
         System.out.println("================================================");
+        System.out.print("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣀⣀⣀⣀⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⠤⠖⠚⠉⠉⠉⠁⠀⠀⠀⠈⠉⠉⠉⠒⠲⠤⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡤⠚⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠲⢄⡀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠖⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡴⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢆⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡞⠀⠀⠀⠀⠀⠀⣰⠖⠒⠒⠒⠒⠒⣶⠀⠀⠀⠀⠀⠀⡶⠒⠒⠒⠒⠒⠲⡆⠀⠀⠀⠀⠈⢧⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡸⠁⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⢸⡧⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠘⡇\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⢻⡄⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⣧⠀⠀⠀⠀⠀⢰⡇⠀⠀⠀⠀⠀⠀⢳\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠈⢳⣄⠀⠀⢀⡼⠃⠀⠀⠀⠀⠀⠀⠙⣦⡀⠀⠀⣠⠟⠀⠀⠀⠀⠀⠀⠀⢸\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠋⠉⠀⠀⠀⢀⡀⢀⣀⠀⠀⠀⠉⠙⠋⠁⠀⠀⠀⠀⠀⠀⠀⢀⡇\n" +
+                "⠀⢀⣀⢀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣆⣀⣤⢠⣤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠓⠚⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡼⠁\n" +
+                "⢠⠸⣿⣮⡻⣿⣿⣿⣿⣿⣷⣦⣤⣀⣠⣤⣤⣴⣶⣿⣿⣿⣿⣿⣿⡿⣳⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡼⠁⠀\n" +
+                "⠀⠀⢿⣟⢵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⢎⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠎⠀⠀⠀\n" +
+                "⠀⢀⢸⣿⢇⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⢻⡿⠀⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡴⠊⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠂⢻⣷⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⣿⣿⣿⣿⣛⣳⡿⠃⠀⣰⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⡤⠶⠊⠁⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠌⢿⡿⣿⣿⣿⡟⠁⠻⣿⣿⣿⣿⣿⣿⠇⠀⠙⢿⣿⣿⡿⠋⠀⢀⡴⠁⠀⠀⠀⠀⠀⠀⠀⢀⣀⠤⠖⠒⠒⠒⠒⠚⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠁⢔⣿⣿⡟⠀⠀⠀⠻⣿⣿⣿⣿⣿⠀⠀⠀⠘⣿⢁⡀⠀⢰⣋⣀⣀⣀⣀⣀⠤⠴⠖⠊⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⣱⣿⣿⣿⢱⣐⣶⣶⣾⠈⠙⠻⠿⡷⢺⣿⣶⡖⡿⣼⣳⡄⠄⠉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠸⣿⣻⣻⣿⠀⢿⣿⣿⡿⠀⠀⠀⠀⢹⣿⣿⣿⠃⣧⣾⣿⣿⣆⠠⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠈⢻⣿⣿⡆⠀⠉⠉⠀⠀⠀⠀⠀⠀⠉⠉⠁⣰⡟⢹⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⢸⣿⣿⠻⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣰⡟⠀⡼⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠸⣿⣿⠀⡠⢿⡁⠂⠀⠠⠄⠀⠀⠊⡿⠗⠇⠠⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⢀⡄⠀⠹⣯⠀⢷⠐⣿⣷⠆⠈⠘⢦⣾⣨⠁⠀⣀⠂⠈⠀⡠⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⢚⠀⠀⠀⠈⠀⠀⣷⣿⡏⠀⠀⠀⠀⣿⣿⣄⠀⠀⠀⢀⡌⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠈⢣⡀⠀⠀⢀⣼⣿⣿⣿⣷⣶⣾⣿⣿⣿⣿⣦⣀⣠⠎⠁⠐⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠉⢦⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⢿⣼⣝⣿⠿⣿⣿⣿⣿⣿⡿⠿⣿⣯⠝⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠂⠀⠐⠩⠉⠛⠶⠿⣷⣶⠿⠛⢏⡅⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⣼⣶⣾⣶⣄⠐⠠⠀⠀⠀⠐⢂⣴⣶⣿⣷⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⠇⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\n" +
+                "⠀⠀⠀⠀⠀⠀⠀⠈⠙⠛⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀");
     }
 }

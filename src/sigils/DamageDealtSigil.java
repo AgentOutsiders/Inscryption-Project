@@ -2,6 +2,6 @@ package sigils;
 
 public interface DamageDealtSigil
 {
-    // Méthode appelée juste après avoir infligé des dégâts à une cible
+    //method activited immediately after inflicting dmg on target
     void onDamageDealt(cardsHierarchy.Card target);
 }
