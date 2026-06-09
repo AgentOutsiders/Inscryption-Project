@@ -4,158 +4,266 @@ skinparam classFontStyle Bold
 skinparam style strictuml
 hide empty members
 
-class Main {
-    + {static} main(args: String[*])
+' --- CONFIGURATION DES COULEURS ET DE L'AFFICHAGE ---
+skinparam shadowing false
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B2B2B
+    ArrowColor #455A64
 }
 
-package view #e1f5fe {
-    class GameView {
-        + <<create>> GameView()
-        + start(game: Game)
-        - displayMatchState(game: Game)
-        - displaySlots(game: Game)
-        - promptPlayerAction(game: Game)
+' Vert pastel pour le contexte d'exécution
+package engineContext #E8F5E9 {
+    class Main #C8E6C9 {
+        +{static} main(args: String[*])
     }
-}
 
-package engineContext #f9f9f9 {
     class Game {
-      - m_score : Integer
-      + <<create>> Game()
-      + playRound()
-      + checkVictory(): Boolean
-      + playMatch(): Boolean
-      + getScore(): Integer
-      - executePlayerAttack(Animal attacker, int col)
-      - resolvePlayerAttacks()
-      - resolveBotAttacks()
-      - executeBotAttack(Animal attacker, int col)
+        - m_score: Integer
+        - m_battleLogs: ArrayList<String>
+        + Game(masterDeck: ArrayList<Animal>)
+        + playMatch(): Boolean
+        + playRound()
+        + getHumanPlayer(): HumanPlayer
+        + getBotPlayer(): BotPlayer
+        - resolvePlayerAttacks()
+        - executePlayerAttack(attacker: Animal, col: Integer)
+        - resolveBotAttacks()
+        - executeBotAttack(attacker: Animal, col: Integer)
+        - placeRandomObstacles()
+        + checkVictory(): Boolean
+        + getScore(): Integer
+        + getBattleLogs(): ArrayList<String>
+        + clearBattleLogs()
+        + transformCard(player: Player, col: Integer, newCardId: String)
+        - triggerTurnStart(player: Player)
+        - triggerTurnEnd(player: Player)
     }
 
     class CardFactory {
-      + <<create>> CardFactory()
-      - loadXML()
-      + createAnimal(id: String): Animal
-      + createObstacle(id: String): Obstacle
+        - m_xmlLoaded: Boolean
+        + CardFactory()
+        - loadXML()
+        + createAnimal(id: String): Animal
+        + createObstacle(id: String): Obstacle
+        - buildAttackSigils(animalElement: Element): ArrayList<AttackSigil>
+        - buildDefenseSigils(animalElement: Element): ArrayList<DefenseSigil>
+        - buildSacrificeSigils(animalElement: Element): ArrayList<SacrificeSigil>
+        - buildDamageDealtSigils(animalElement: Element): ArrayList<DamageDealtSigil>
+        - buildTurnStartSigils(animalElement: Element): ArrayList<TurnStartSigil>
+        - buildTurnEndSigils(animalElement: Element): ArrayList<TurnEndSigil>
+        - instantiateSigil(sigilName: String): Object
+        - getText(parent: Element, tag: String): String
+        - getInt(parent: Element, tag: String): Integer
     }
 
     class AttackContext {
-      - m_damage : Integer
-      - m_targetColumn : Integer
-      - m_ignoreCards : Boolean
-      + <<create>> AttackContext(damage: Integer, targetColumn: Integer)
-      + getDamage(): Integer
-      + setDamage(damage: Integer)
-      + getTargetColumn(): Integer
-      + setTargetColumn(col: Integer)
-      + getIgnoreCards(): Boolean
-      + setIgnoreCards(ignore: Boolean)
+        - m_damage: Integer
+        - m_targetColumn: Integer
+        - m_ignoreCards: Boolean
+        + AttackContext(damage: Integer, targetColumn: Integer)
+        + getDamage(): Integer
+        + setDamage(damage: Integer)
+        + getTargetColumn(): Integer
+        + setTargetColumn(targetColumn: Integer)
+        + getIgnoreCards(): Boolean
+        + setIgnoreCards(ignoreCards: Boolean)
     }
 }
 
-package playersContainers #e3f2fd {
-    abstract class Player <<abstract>> {
-      - m_bones : Integer
-      + <<create>> Player()
-      + {abstract} playTurn()
-      + addBones(amount: Integer)
-      + getBones(): Integer
+' Bleu pastel pour la hiérarchie des cartes
+package cardsHierarchy #E3F2FD {
+    abstract class Card <<abstract>> #BBDEFB {
+        - m_hp: Integer
+        - m_name: String
+        + Card(name: String, hp: Integer)
+        + takeDamage(amount: Integer)
+        + getHp(): Integer
+        + getName(): String
+        + getBloodCost(): Integer
+        + getBoneCost(): Integer
+        + isDead(): Boolean
+        + isSacrificable(): Boolean
+        + getSacrificeSigils(): ArrayList<SacrificeSigil>
+        + isAffectedByPoison(): Boolean
+        + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
+        + getDefenseSigils(): ArrayList<DefenseSigil>
+        + getAd(): Integer
+        + getAge(): Integer
+        + grow()
+        + getTurnStartSigils(): ArrayList<TurnStartSigil>
+        + getTurnEndSigils(): ArrayList<TurnEndSigil>
     }
 
-    class HumanPlayer extends Player {
-      + <<create>> HumanPlayer()
-      + playTurn()
+    class Animal {
+        - m_ad: Integer
+        - m_bloodCost: Integer
+        - m_boneCost: Integer
+        - m_age: Integer
+        + Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer, attackSigils: ArrayList<AttackSigil>, sacrificeSigils: ArrayList<SacrificeSigil>, damageDealtSigils: ArrayList<DamageDealtSigil>, defenseSigils: ArrayList<DefenseSigil>, turnStartSigils: ArrayList<TurnStartSigil>, turnEndSigils: ArrayList<TurnEndSigil>)
+        + Animal(other: Animal)
+        + getAd(): Integer
+        + getBloodCost(): Integer
+        + getBoneCost(): Integer
+        + isSacrificable(): Boolean
+        + getAttackSigils(): ArrayList<AttackSigil>
+        + getSacrificeSigils(): ArrayList<SacrificeSigil>
+        + isAffectedByPoison(): Boolean
+        + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
+        + triggerAttack(): AttackContext
+        + getDefenseSigils(): ArrayList<DefenseSigil>
+        + getAge(): Integer
+        + grow()
+        + getTurnStartSigils(): ArrayList<TurnStartSigil>
+        + getTurnEndSigils(): ArrayList<TurnEndSigil>
+        + absorbSigils(other: Animal)
     }
 
-    class BotPlayer extends Player {
-      + <<create>> BotPlayer()
-      + playTurn()
+    class Obstacle {
+        + Obstacle(name: String, hp: Integer)
+        + Obstacle(other: Obstacle)
+    }
+}
+
+' Orange/Jaune pastel pour les conteneurs et joueurs
+package playersContainers #FFF3E0 {
+    abstract class Player <<abstract>> #FFE0B2 {
+        - m_bones: Integer
+        + Player()
+        + setupDeck(cards: List<Card>)
+        + drawCardFromStack(): Boolean
+        + getHand(): Hand
+        + getCardAt(i: Integer): Card
+        + setCardAt(i: Integer, card: Card)
+        + removeCardAt(i: Integer)
+        + addBones(amount: Integer)
+        + getBones(): Integer
+        + removeBones(amount: Integer)
+        + getSacrificeSigils(): ArrayList<SacrificeSigil>
     }
 
-    class Stack {
-      + <<create>> Stack()
-      + drawCard(): Card
+    class HumanPlayer {
+        + HumanPlayer()
+        + playCard(cardIndex: Integer, col: Integer, sacrifices: ArrayList<Integer>)
+    }
+
+    class BotPlayer {
+        - m_queueSlots: Card[4]
+        + BotPlayer()
+        + playTurn()
+        + advanceQueue()
+        + getQueueCardAt(i: Integer): Card
     }
 
     class Hand {
-      + <<create>> Hand()
-      + addCard(card: Card)
-      + removeCard(card: Card)
+        + Hand()
+        + addCard(c: Card)
+        + removeCard(index: Integer)
+        + getCard(index: Integer): Card
+        + getSize(): Integer
+    }
+
+    class Stack {
+        + Stack(cards: ArrayList<Card>)
+        + drawCard(): Card
+        + getSize(): Integer
     }
 }
 
-package cardsHierarchy #fff3e0 {
-    abstract class Card <<abstract>> {
-      - m_hp : Integer
-      - m_name : String
-      + <<create>> Card(name: String, hp: Integer)
-      + <<create>> Card(modele: Card)
-      + takeDamage(amount: Integer)
-      + getHp(): Integer
-      + getName(): String
-      + isDead(): Boolean
+' Violet pastel pour l'ensemble des Sigils (Pattern Strategy)
+package sigils #E1BEE7 {
+    interface AttackSigil <<interface>> #F3E5F5 {
+        + modifyAttack(context: AttackContext)
     }
-
-    class Obstacle extends Card {
-      + <<create>> Obstacle(name: String, hp: Integer)
-      + <<create>> Obstacle(modele: Obstacle)
+    interface SacrificeSigil <<interface>> #F3E5F5 {
+        + survivesSacrifice(): Boolean
     }
-
-    class Animal extends Card {
-      - m_ad : Integer
-      - m_bloodcost : Integer
-      - m_bonecost : Integer
-      + <<create>> Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer)
-      + <<create>> Animal(modele: Animal)
-      + getAd(): Integer
-      + getBloodcost(): Integer
-      + getBonecost(): Integer
-      + triggerAttack(): AttackContext
+    interface DamageDealtSigil <<interface>> #F3E5F5 {
+        + onDamageDealt(target: Card)
     }
-}
-
-package sigils #f1f8e9 {
-    interface AttackSigil <<interface>> {
-      + modifyAttack(context: AttackContext)
+    interface DefenseSigil <<interface>> #F3E5F5 {
+        + modifyEnemyAttack(context: AttackContext)
+    }
+    interface TurnStartSigil <<interface>> #F3E5F5 {
+        + onTurnStart(card: Card, owner: Player, game: Game, col: Integer)
+    }
+    interface TurnEndSigil <<interface>> #F3E5F5 {
+        + onTurnEnd(card: Card, owner: Player, game: Game, col: Integer)
     }
 
     class FlyingSigil implements AttackSigil {
-      + <<create>> FlyingSigil()
-      + modifyAttack(context: AttackContext)
+        + modifyAttack(context: AttackContext)
+    }
+    class ManyLivesSigil implements SacrificeSigil {
+        + survivesSacrifice(): Boolean
+    }
+    class TouchOfDeathSigil implements DamageDealtSigil {
+        + onDamageDealt(target: Card)
+    }
+    class StinkySigil implements DefenseSigil {
+        + modifyEnemyAttack(context: AttackContext)
+    }
+    class GrowthSigil implements TurnStartSigil {
+        + onTurnStart(card: Card, owner: Player, game: Game, col: Integer)
+    }
+    class RunnerSigil implements TurnEndSigil {
+        + onTurnEnd(card: Card, owner: Player, game: Game, col: Integer)
     }
 }
 
-' ==========================================
-' RELATIONS (Vocabulaire et Syntaxe Stricte)
-' ==========================================
+' Jaune pastel pour la vue
+package view #FFFDE7 {
+    class GameView #FFF59D {
+        - m_scanner: Scanner
+        + GameView()
+        + start(game: Game): Boolean
+        + draftNewCard(): String
+        - displayMatchState(game: Game)
+        - displaySlots(game: Game)
+        - promptPlayerAction(game: Game)
+        + visitSacrificeStone(deck: ArrayList<Animal>)
+    }
+}
 
-Main "1" *--> "1\n - m_game" Game: owns >
-Main "1" *--> "1\n - m_gameView" GameView: owns >
+' --- RELATIONS DE COMPOSITION (own >) ---
+Game "1" *--> "1\n - m_cardFactory" CardFactory : own >
+Game "1" *--> "1\n - m_botPlayer" BotPlayer : own >
+Game "1" *--> "1\n - m_humanPlayer" HumanPlayer : own >
+Player "1" *--> "1\n - m_hand" Hand : own >
+Player "1" *--> "1\n - m_stack" Stack : own >
 
+' --- RELATIONS D'AGRÉGATION (contain >) ---
+Player "1" o--> "4\n - m_slots" Card : contain >
+BotPlayer "1" o--> "4\n - m_queueSlots" Card : contain >
+
+CardFactory "1" o--> "*\n - m_animalCatalog" Animal : contain >
+CardFactory "1" o--> "*\n - m_obstacleCatalog" Obstacle : contain >
+CardFactory "1" o--> "*\n - m_attackSigilRegistry" AttackSigil : contain >
+CardFactory "1" o--> "*\n - m_sacrificeSigilRegistry" SacrificeSigil : contain >
+CardFactory "1" o--> "*\n - m_damageDealtSigilRegistry" DamageDealtSigil : contain >
+CardFactory "1" o--> "*\n - m_defenseSigilRegistry" DefenseSigil : contain >
+CardFactory "1" o--> "*\n - m_turnStartSigilRegistry" TurnStartSigil : contain >
+CardFactory "1" o--> "*\n - m_turnEndSigilRegistry" TurnEndSigil : contain >
+
+Hand "1" o--> "*\n - m_cards" Card : contain >
+Stack "1" o--> "*\n - m_cards" Card : contain >
+
+Animal "1" o--> "*\n - m_attackSigils" AttackSigil : contain >
+Animal "1" o--> "*\n - m_sacrificeSigils" SacrificeSigil : contain >
+Animal "1" o--> "*\n - m_damageDealtSigils" DamageDealtSigil : contain >
+Animal "1" o--> "*\n - m_defenseSigils" DefenseSigil : contain >
+Animal "1" o--> "*\n - m_turnStartSigils" TurnStartSigil : contain >
+Animal "1" o--> "*\n - m_turnEndSigils" TurnEndSigil : contain >
+
+' --- HÉRITAGES & UTILISATIONS ---
+Card <|-- Animal
+Card <|-- Obstacle
+Player <|-- HumanPlayer
+Player <|-- BotPlayer
+
+Main ..> Game : <<use>>
+Main ..> GameView : <<use>>
 GameView ..> Game : <<use>>
-
-Game "1" *--> "1\n - m_humanPlayer" HumanPlayer: owns >
-Game "1" *--> "1\n - m_botPlayer" BotPlayer: owns >
-Game "1" *--> "1\n - m_cardFactory" CardFactory: owns >
-
-CardFactory "1" *--> "*\n - m_animalCatalog" Animal : owns >
-CardFactory "1" *--> "*\n - m_obstacleCatalog" Obstacle : owns >
-CardFactory "1" *--> "*\n - m_sigilRegistry" AttackSigil : owns >
-
-Player "1" *--> "1\n - m_stack" Stack: owns >
-Player "1" *--> "1\n - m_hand" Hand: owns >
-
-Hand "1" o--> "*\n - m_cards" Card: contains >
-Stack "1" o--> "*\n - m_cards" Card: contains >
-Player "1" o--> "*\n - m_deck" Card: contains >
-Player "1" o--> "0..4\n - m_slots" Card: contains >
-
-BotPlayer "1" o--> "0..4\n - m_queueSlots" Card: contains >
-
-Animal "1" o--> "*\n - m_attackSigils" AttackSigil: contains >
-
-AttackSigil ..> AttackContext : <<use>>
-Animal ..> AttackContext : <<instantiate>>
+GameView ..> Animal : <<use>>
 Game ..> AttackContext : <<use>>
-
 @enduml

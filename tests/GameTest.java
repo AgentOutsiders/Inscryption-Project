@@ -1,3 +1,5 @@
+import cardsHierarchy.Animal;
+import engineContext.CardFactory;
 import engineContext.Game;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -5,15 +7,16 @@ import java.util.ArrayList;
 
 public class GameTest
 {
+    CardFactory cardFactory = new CardFactory();
     @Test
     public void testInitialisationEtPioche()
     {
-        ArrayList<String> deckDeTest = new ArrayList<>();
-        deckDeTest.add("ecureuil");
-        deckDeTest.add("loup");
-        deckDeTest.add("hermine");
-        deckDeTest.add("moineau");
-        deckDeTest.add("chat");
+        ArrayList<Animal> deckDeTest = new ArrayList<>();
+        deckDeTest.add(cardFactory.createAnimal("loup"));
+        deckDeTest.add(cardFactory.createAnimal("grizzly"));
+        deckDeTest.add(cardFactory.createAnimal("hermine"));
+        deckDeTest.add(cardFactory.createAnimal("corbeau"));
+        deckDeTest.add(cardFactory.createAnimal("chat"));
 
         Game game = new Game(deckDeTest);
 
