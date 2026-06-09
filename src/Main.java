@@ -39,12 +39,12 @@ public class Main
                 return;
             }
 
-            if (match < 3)
+            if (match == 2)
             {
                 view.visitSacrificeStone(playerDeck);//free upgrade or death lol
             }
 
-            if (match == 2)
+            if (match == 1)
             {
                 String newCardId = view.draftNewCard();
                 playerDeck.add(factory.createAnimal(newCardId));
