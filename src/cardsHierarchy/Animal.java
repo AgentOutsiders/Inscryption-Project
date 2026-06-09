@@ -21,6 +21,7 @@ public class Animal extends Card
     private ArrayList<DefenseSigil>     m_defenseSigils;
     private ArrayList<TurnStartSigil>   m_turnStartSigils;
     private ArrayList<TurnEndSigil>     m_turnEndSigils;
+    private ArrayList<DamageTakenSigil> m_damageTakenSigils;
 
     //
     //big constructer with evry thing
@@ -31,7 +32,8 @@ public class Animal extends Card
                   ArrayList<DamageDealtSigil> damageDealtSigils,
                   ArrayList<DefenseSigil> defenseSigils,
                   ArrayList<TurnStartSigil> turnStartSigils,
-                  ArrayList<TurnEndSigil> turnEndSigils)
+                  ArrayList<TurnEndSigil> turnEndSigils,
+                  ArrayList<DamageTakenSigil> damageTakenSigils)
     {
         super(name, hp);//give name and hp to card parent
         this.m_ad         = ad;
@@ -44,6 +46,7 @@ public class Animal extends Card
         this.m_defenseSigils     = defenseSigils;
         this.m_turnStartSigils   = turnStartSigils;
         this.m_turnEndSigils     = turnEndSigils;
+        this.m_damageTakenSigils = damageTakenSigils;
     }
 
     //
@@ -63,6 +66,7 @@ public class Animal extends Card
         this.m_defenseSigils     = new ArrayList<>(other.getDefenseSigils());
         this.m_turnStartSigils   = new ArrayList<>(other.getTurnStartSigils());
         this.m_turnEndSigils     = new ArrayList<>(other.getTurnEndSigils());
+        this.m_damageTakenSigils = new ArrayList<>(other.getDamageTakenSigils());
     }
 
     //return atack damage
@@ -161,6 +165,12 @@ public class Animal extends Card
         return m_turnEndSigils;
     }
 
+    @Override
+    public ArrayList<DamageTakenSigil> getDamageTakenSigils()
+    {
+        return m_damageTakenSigils;
+    }
+
     //
     //absorb all sigil from a other animaul, usefull for fusion or somthing like that
     //
@@ -173,5 +183,6 @@ public class Animal extends Card
         this.m_defenseSigils.addAll(other.getDefenseSigils());
         this.m_turnStartSigils.addAll(other.getTurnStartSigils());
         this.m_turnEndSigils.addAll(other.getTurnEndSigils());
+        this.m_damageTakenSigils.addAll(other.getDamageTakenSigils());
     }
 }

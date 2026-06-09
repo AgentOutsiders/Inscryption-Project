@@ -50,6 +50,7 @@ package engineContext #E8F5E9 {
         - buildDefenseSigils(animalElement: Element): ArrayList<DefenseSigil>
         - buildSacrificeSigils(animalElement: Element): ArrayList<SacrificeSigil>
         - buildDamageDealtSigils(animalElement: Element): ArrayList<DamageDealtSigil>
+        - buildDamageTakenSigils(animalElement: Element): ArrayList<DamageTakenSigil>
         - buildTurnStartSigils(animalElement: Element): ArrayList<TurnStartSigil>
         - buildTurnEndSigils(animalElement: Element): ArrayList<TurnEndSigil>
         - instantiateSigil(sigilName: String): Object
@@ -87,6 +88,7 @@ package cardsHierarchy #E3F2FD {
         + getSacrificeSigils(): ArrayList<SacrificeSigil>
         + isAffectedByPoison(): Boolean
         + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
+        + getDamageTakenSigils(): ArrayList<DamageTakenSigil>
         + getDefenseSigils(): ArrayList<DefenseSigil>
         + getAd(): Integer
         + getAge(): Integer
@@ -100,7 +102,7 @@ package cardsHierarchy #E3F2FD {
         - m_bloodCost: Integer
         - m_boneCost: Integer
         - m_age: Integer
-        + Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer, attackSigils: ArrayList<AttackSigil>, sacrificeSigils: ArrayList<SacrificeSigil>, damageDealtSigils: ArrayList<DamageDealtSigil>, defenseSigils: ArrayList<DefenseSigil>, turnStartSigils: ArrayList<TurnStartSigil>, turnEndSigils: ArrayList<TurnEndSigil>)
+        + Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer, attackSigils: ArrayList<AttackSigil>, sacrificeSigils: ArrayList<SacrificeSigil>, damageDealtSigils: ArrayList<DamageDealtSigil>, defenseSigils: ArrayList<DefenseSigil>, turnStartSigils: ArrayList<TurnStartSigil>, turnEndSigils: ArrayList<TurnEndSigil>, damageTakenSigils: ArrayList<DamageTakenSigil>)
         + Animal(other: Animal)
         + getAd(): Integer
         + getBloodCost(): Integer
@@ -110,6 +112,7 @@ package cardsHierarchy #E3F2FD {
         + getSacrificeSigils(): ArrayList<SacrificeSigil>
         + isAffectedByPoison(): Boolean
         + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
+        + getDamageTakenSigils(): ArrayList<DamageTakenSigil>
         + triggerAttack(): AttackContext
         + getDefenseSigils(): ArrayList<DefenseSigil>
         + getAge(): Integer
@@ -181,89 +184,8 @@ package sigils #E1BEE7 {
     interface DamageDealtSigil <<interface>> #F3E5F5 {
         + onDamageDealt(target: Card)
     }
+    interface DamageTakenSigil <<interface>> #F3E5F5 {
+        + onDamageTaken(attacker: Card)
+    }
     interface DefenseSigil <<interface>> #F3E5F5 {
-        + modifyEnemyAttack(context: AttackContext)
-    }
-    interface TurnStartSigil <<interface>> #F3E5F5 {
-        + onTurnStart(card: Card, owner: Player, game: Game, col: Integer)
-    }
-    interface TurnEndSigil <<interface>> #F3E5F5 {
-        + onTurnEnd(card: Card, owner: Player, game: Game, col: Integer)
-    }
-
-    class FlyingSigil implements AttackSigil {
-        + modifyAttack(context: AttackContext)
-    }
-    class ManyLivesSigil implements SacrificeSigil {
-        + survivesSacrifice(): Boolean
-    }
-    class TouchOfDeathSigil implements DamageDealtSigil {
-        + onDamageDealt(target: Card)
-    }
-    class StinkySigil implements DefenseSigil {
-        + modifyEnemyAttack(context: AttackContext)
-    }
-    class GrowthSigil implements TurnStartSigil {
-        + onTurnStart(card: Card, owner: Player, game: Game, col: Integer)
-    }
-    class RunnerSigil implements TurnEndSigil {
-        + onTurnEnd(card: Card, owner: Player, game: Game, col: Integer)
-    }
-}
-
-' Jaune pastel pour la vue
-package view #FFFDE7 {
-    class GameView #FFF59D {
-        - m_scanner: Scanner
-        + GameView()
-        + start(game: Game): Boolean
-        + draftNewCard(): String
-        - displayMatchState(game: Game)
-        - displaySlots(game: Game)
-        - promptPlayerAction(game: Game)
-        + visitSacrificeStone(deck: ArrayList<Animal>)
-    }
-}
-
-' --- RELATIONS DE COMPOSITION (own >) ---
-Game "1" *--> "1\n - m_cardFactory" CardFactory : own >
-Game "1" *--> "1\n - m_botPlayer" BotPlayer : own >
-Game "1" *--> "1\n - m_humanPlayer" HumanPlayer : own >
-Player "1" *--> "1\n - m_hand" Hand : own >
-Player "1" *--> "1\n - m_stack" Stack : own >
-
-' --- RELATIONS D'AGRÉGATION (contain >) ---
-Player "1" o--> "4\n - m_slots" Card : contain >
-BotPlayer "1" o--> "4\n - m_queueSlots" Card : contain >
-
-CardFactory "1" o--> "*\n - m_animalCatalog" Animal : contain >
-CardFactory "1" o--> "*\n - m_obstacleCatalog" Obstacle : contain >
-CardFactory "1" o--> "*\n - m_attackSigilRegistry" AttackSigil : contain >
-CardFactory "1" o--> "*\n - m_sacrificeSigilRegistry" SacrificeSigil : contain >
-CardFactory "1" o--> "*\n - m_damageDealtSigilRegistry" DamageDealtSigil : contain >
-CardFactory "1" o--> "*\n - m_defenseSigilRegistry" DefenseSigil : contain >
-CardFactory "1" o--> "*\n - m_turnStartSigilRegistry" TurnStartSigil : contain >
-CardFactory "1" o--> "*\n - m_turnEndSigilRegistry" TurnEndSigil : contain >
-
-Hand "1" o--> "*\n - m_cards" Card : contain >
-Stack "1" o--> "*\n - m_cards" Card : contain >
-
-Animal "1" o--> "*\n - m_attackSigils" AttackSigil : contain >
-Animal "1" o--> "*\n - m_sacrificeSigils" SacrificeSigil : contain >
-Animal "1" o--> "*\n - m_damageDealtSigils" DamageDealtSigil : contain >
-Animal "1" o--> "*\n - m_defenseSigils" DefenseSigil : contain >
-Animal "1" o--> "*\n - m_turnStartSigils" TurnStartSigil : contain >
-Animal "1" o--> "*\n - m_turnEndSigils" TurnEndSigil : contain >
-
-' --- HÉRITAGES & UTILISATIONS ---
-Card <|-- Animal
-Card <|-- Obstacle
-Player <|-- HumanPlayer
-Player <|-- BotPlayer
-
-Main ..> Game : <<use>>
-Main ..> GameView : <<use>>
-GameView ..> Game : <<use>>
-GameView ..> Animal : <<use>>
-Game ..> AttackContext : <<use>>
-@enduml
+        + modifyEnemyAttack(

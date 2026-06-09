@@ -114,4 +114,13 @@
         <turnEndSigil>Runner</turnEndSigil>
     </animal>
 
+    <animal id="porc-epic">
+        <name>Porc-epic</name>
+        <hp>2</hp>
+        <ad>1</ad>
+        <blood>1</blood>
+        <bone>0</bone>
+        <damageTakenSigil>Sharp</damageTakenSigil>
+    </animal>
+
 </cards>

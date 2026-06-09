@@ -143,6 +143,12 @@ public class Game
         {
             defender.takeDamage(context.getDamage());
 
+            for (sigils.DamageTakenSigil sigil : defender.getDamageTakenSigils())
+            {
+                sigil.onDamageTaken(attacker);
+                m_battleLogs.add("    [*] " + defender.getName() + " riposte et blesse " + attacker.getName() + " !");
+            }
+
             //trigger damage dealed sigil if we actualy did damage
             if (context.getDamage() > 0)
             {
@@ -207,6 +213,13 @@ public class Game
         else
         {
             defender.takeDamage(context.getDamage());
+
+            for (sigils.DamageTakenSigil sigil : defender.getDamageTakenSigils())
+            {
+                sigil.onDamageTaken(attacker);
+                m_battleLogs.add("    [*] " + defender.getName() + " riposte et blesse " + attacker.getName() + " !");
+            }
+
             m_battleLogs.add(" -> Son " + attacker.getName() + " attaque " + defender.getName() + " et lui inflige " + context.getDamage() + " dégâts.");
             if (defender.isDead())
             {
@@ -293,14 +306,18 @@ public class Game
     //trigger all turn end sigil for every card of a player
     private void triggerTurnEnd(Player player)
     {
+        ArrayList<cardsHierarchy.Card> alreadyActivated = new ArrayList<>();
+
         for (int col = 0; col < 4; col++)
         {
             Card c = player.getCardAt(col);
-            if (c != null)
+            if (c != null && !alreadyActivated.contains(c))
             {
+                alreadyActivated.add(c);
+
                 for (TurnEndSigil sigil : c.getTurnEndSigils())
                 {
-                    sigil.onTurnEnd(c, player, this, col);//pass evry thing the sigil might need
+                    sigil.onTurnEnd(c, player, this, col);
                 }
             }
         }

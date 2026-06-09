@@ -106,12 +106,17 @@ public abstract class Card
     //return empty liste by default for turn start sigils
     public ArrayList<TurnStartSigil> getTurnStartSigils()
     {
-        return new java.util.ArrayList<>();
+        return new ArrayList<>();
     }
 
     //return empty liste by default for turn end sigils
     public ArrayList<TurnEndSigil> getTurnEndSigils()
     {
-        return new java.util.ArrayList<>();
+        return new ArrayList<>();
+    }
+
+    public ArrayList<DamageTakenSigil> getDamageTakenSigils()
+    {
+        return new ArrayList<>();
     }
 }

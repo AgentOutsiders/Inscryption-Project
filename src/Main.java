@@ -13,6 +13,7 @@ public class Main
 
         ArrayList<Animal> playerDeck = new ArrayList<>();
         for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("ecureuil"));//spam squirrel cuz we broke
+        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("elan"));//spam squirrel cuz we broke
         playerDeck.add(factory.createAnimal("loup"));//big boy wolf
         playerDeck.add(factory.createAnimal("loup"));//second wolf cuz why not
         playerDeck.add(factory.createAnimal("hermine"));//small sneaky guy
