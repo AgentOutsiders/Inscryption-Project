@@ -12,13 +12,20 @@ public class Main
         CardFactory factory = new CardFactory();
 
         ArrayList<Animal> playerDeck = new ArrayList<>();
-        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("ecureuil"));//spam squirrel cuz we broke
-        for(int i = 0; i < 10; i++) playerDeck.add(factory.createAnimal("elan"));//spam squirrel cuz we broke
-        playerDeck.add(factory.createAnimal("loup"));//big boy wolf
-        playerDeck.add(factory.createAnimal("loup"));//second wolf cuz why not
-        playerDeck.add(factory.createAnimal("hermine"));//small sneaky guy
-        playerDeck.add(factory.createAnimal("coyote"));//mid animal
-        playerDeck.add(factory.createAnimal("grizzly"));//big scary bear
+        for(int i = 0; i < 8; i++) playerDeck.add(factory.createAnimal("ecureuil")); //spam squirrel cuz we broke
+
+        String[] cardPool = {
+                "chat", "grizzly", "coyote", "moineau", "corbeau",
+                "hermine", "louveteau", "loup", "punaise",
+                "elan", "vipere", "porc-epic"
+        };
+        java.util.Random rand = new java.util.Random();
+
+        for(int i = 0; i < 7; i++)
+        {
+            String randomCardId = cardPool[rand.nextInt(cardPool.length)];
+            playerDeck.add(factory.createAnimal(randomCardId));
+        }
 
         System.out.println("================================================");
         System.out.println("Bienvenue dans la cabane...");

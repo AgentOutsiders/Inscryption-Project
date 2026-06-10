@@ -47,30 +47,18 @@ public class GameView
     public String draftNewCard()
     {
         System.out.println("\n=== RÉCOMPENSE DE MATCH ===");
-        System.out.println("Vous pouvez ajouter une nouvelle carte à votre deck pour le match final.");
+        System.out.println("Vous pouvez ajouter une nouvelle carte à votre deck.");
+        System.out.println("  1. hermine");
+        System.out.println("  2. grizzly");
+        System.out.print("Tapez 1 ou 2 pour choisir votre nouvelle carte > ");
 
-        String[] pool = {"loup", "grizzly", "hermine", "corbeau", "coyote", "louveteau", "moineau", "punaise"};
-        java.util.Random rand = new java.util.Random();
-
-        String choice1 = pool[rand.nextInt(pool.length)];
-        String choice2 = pool[rand.nextInt(pool.length)];
-
-        // On s'assure de ne pas proposer deux fois la même carte
-        while(choice1.equals(choice2))
+        while (true)
         {
-            choice2 = pool[rand.nextInt(pool.length)];
-        }
-
-        System.out.println("1. " + choice1);
-        System.out.println("2. " + choice2);
-
-        while(true)
-        {
-            System.out.print("Tapez 1 ou 2 pour choisir votre nouvelle carte > ");
             String input = m_scanner.nextLine().trim();
-            if(input.equals("1")) return choice1;
-            if(input.equals("2")) return choice2;
-            System.out.println("Saisie invalide.");
+            if (input.equals("1")) return "hermine";
+            if (input.equals("2")) return "grizzly";
+
+            System.out.print("Choix invalide. Tapez 1 ou 2 > ");
         }
     }
 
