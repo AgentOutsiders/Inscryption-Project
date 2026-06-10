@@ -20,8 +20,8 @@ package engineContext #E8F5E9 {
 
     class Game {
         - m_score: Integer
-        - m_battleLogs: ArrayList<String>
-        + Game(masterDeck: ArrayList<Animal>)
+        - m_battleLogs: String[*]
+        + <<create>> Game(masterDeck: Animal[*])
         + playMatch(): Boolean
         + playRound()
         + getHumanPlayer(): HumanPlayer
@@ -33,7 +33,7 @@ package engineContext #E8F5E9 {
         - placeRandomObstacles()
         + checkVictory(): Boolean
         + getScore(): Integer
-        + getBattleLogs(): ArrayList<String>
+        + getBattleLogs(): String[*]
         + clearBattleLogs()
         + transformCard(player: Player, col: Integer, newCardId: String)
         - triggerTurnStart(player: Player)
@@ -42,17 +42,17 @@ package engineContext #E8F5E9 {
 
     class CardFactory {
         - m_xmlLoaded: Boolean
-        + CardFactory()
+        + <<create>> CardFactory()
         - loadXML()
         + createAnimal(id: String): Animal
         + createObstacle(id: String): Obstacle
-        - buildAttackSigils(animalElement: Element): ArrayList<AttackSigil>
-        - buildDefenseSigils(animalElement: Element): ArrayList<DefenseSigil>
-        - buildSacrificeSigils(animalElement: Element): ArrayList<SacrificeSigil>
-        - buildDamageDealtSigils(animalElement: Element): ArrayList<DamageDealtSigil>
-        - buildDamageTakenSigils(animalElement: Element): ArrayList<DamageTakenSigil>
-        - buildTurnStartSigils(animalElement: Element): ArrayList<TurnStartSigil>
-        - buildTurnEndSigils(animalElement: Element): ArrayList<TurnEndSigil>
+        - buildAttackSigils(animalElement: Element): AttackSigil[*]
+        - buildDefenseSigils(animalElement: Element): DefenseSigil[*]
+        - buildSacrificeSigils(animalElement: Element): SacrificeSigil[*]
+        - buildDamageDealtSigils(animalElement: Element): DamageDealtSigil[*]
+        - buildDamageTakenSigils(animalElement: Element): DamageTakenSigil[*]
+        - buildTurnStartSigils(animalElement: Element): TurnStartSigil[*]
+        - buildTurnEndSigils(animalElement: Element): TurnEndSigil[*]
         - instantiateSigil(sigilName: String): Object
         - getText(parent: Element, tag: String): String
         - getInt(parent: Element, tag: String): Integer
@@ -62,7 +62,7 @@ package engineContext #E8F5E9 {
         - m_damage: Integer
         - m_targetColumn: Integer
         - m_ignoreCards: Boolean
-        + AttackContext(damage: Integer, targetColumn: Integer)
+        + <<create>> AttackContext(damage: Integer, targetColumn: Integer)
         + getDamage(): Integer
         + setDamage(damage: Integer)
         + getTargetColumn(): Integer
@@ -77,7 +77,7 @@ package cardsHierarchy #E3F2FD {
     abstract class Card <<abstract>> #BBDEFB {
         - m_hp: Integer
         - m_name: String
-        + Card(name: String, hp: Integer)
+        + <<create>> Card(name: String, hp: Integer)
         + takeDamage(amount: Integer)
         + getHp(): Integer
         + getName(): String
@@ -85,16 +85,16 @@ package cardsHierarchy #E3F2FD {
         + getBoneCost(): Integer
         + isDead(): Boolean
         + isSacrificable(): Boolean
-        + getSacrificeSigils(): ArrayList<SacrificeSigil>
+        + getSacrificeSigils(): SacrificeSigil[*]
         + isAffectedByPoison(): Boolean
-        + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
-        + getDamageTakenSigils(): ArrayList<DamageTakenSigil>
-        + getDefenseSigils(): ArrayList<DefenseSigil>
+        + getDamageDealtSigils(): DamageDealtSigil[*]
+        + getDamageTakenSigils(): DamageTakenSigil[*]
+        + getDefenseSigils(): DefenseSigil[*]
         + getAd(): Integer
         + getAge(): Integer
         + grow()
-        + getTurnStartSigils(): ArrayList<TurnStartSigil>
-        + getTurnEndSigils(): ArrayList<TurnEndSigil>
+        + getTurnStartSigils(): TurnStartSigil[*]
+        + getTurnEndSigils(): TurnEndSigil[*]
     }
 
     class Animal {
@@ -102,29 +102,29 @@ package cardsHierarchy #E3F2FD {
         - m_bloodCost: Integer
         - m_boneCost: Integer
         - m_age: Integer
-        + Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer, attackSigils: ArrayList<AttackSigil>, sacrificeSigils: ArrayList<SacrificeSigil>, damageDealtSigils: ArrayList<DamageDealtSigil>, defenseSigils: ArrayList<DefenseSigil>, turnStartSigils: ArrayList<TurnStartSigil>, turnEndSigils: ArrayList<TurnEndSigil>, damageTakenSigils: ArrayList<DamageTakenSigil>)
-        + Animal(other: Animal)
+        + <<create>> Animal(name: String, hp: Integer, ad: Integer, blood: Integer, bone: Integer, attackSigils: AttackSigil[*], sacrificeSigils: SacrificeSigil[*], damageDealtSigils: DamageDealtSigil[*], defenseSigils: DefenseSigil[*], turnStartSigils: TurnStartSigil[*], turnEndSigils: TurnEndSigil[*], damageTakenSigils: DamageTakenSigil[*])
+        + <<create>> Animal(other: Animal)
         + getAd(): Integer
         + getBloodCost(): Integer
         + getBoneCost(): Integer
         + isSacrificable(): Boolean
-        + getAttackSigils(): ArrayList<AttackSigil>
-        + getSacrificeSigils(): ArrayList<SacrificeSigil>
+        + getAttackSigils(): AttackSigil[*]
+        + getSacrificeSigils(): SacrificeSigil[*]
         + isAffectedByPoison(): Boolean
-        + getDamageDealtSigils(): ArrayList<DamageDealtSigil>
-        + getDamageTakenSigils(): ArrayList<DamageTakenSigil>
+        + getDamageDealtSigils(): DamageDealtSigil[*]
+        + getDamageTakenSigils(): DamageTakenSigil[*]
         + triggerAttack(): AttackContext
-        + getDefenseSigils(): ArrayList<DefenseSigil>
+        + getDefenseSigils(): DefenseSigil[*]
         + getAge(): Integer
         + grow()
-        + getTurnStartSigils(): ArrayList<TurnStartSigil>
-        + getTurnEndSigils(): ArrayList<TurnEndSigil>
+        + getTurnStartSigils(): TurnStartSigil[*]
+        + getTurnEndSigils(): TurnEndSigil[*]
         + absorbSigils(other: Animal)
     }
 
     class Obstacle {
-        + Obstacle(name: String, hp: Integer)
-        + Obstacle(other: Obstacle)
+        + <<create>> Obstacle(name: String, hp: Integer)
+        + <<create>> Obstacle(other: Obstacle)
     }
 }
 
@@ -132,8 +132,8 @@ package cardsHierarchy #E3F2FD {
 package playersContainers #FFF3E0 {
     abstract class Player <<abstract>> #FFE0B2 {
         - m_bones: Integer
-        + Player()
-        + setupDeck(cards: List<Card>)
+        + <<create>> Player()
+        + setupDeck(cards: Card[*])
         + drawCardFromStack(): Boolean
         + getHand(): Hand
         + getCardAt(i: Integer): Card
@@ -142,24 +142,24 @@ package playersContainers #FFF3E0 {
         + addBones(amount: Integer)
         + getBones(): Integer
         + removeBones(amount: Integer)
-        + getSacrificeSigils(): ArrayList<SacrificeSigil>
+        + getSacrificeSigils(): SacrificeSigil[*]
     }
 
     class HumanPlayer {
-        + HumanPlayer()
-        + playCard(cardIndex: Integer, col: Integer, sacrifices: ArrayList<Integer>)
+        + <<create>> HumanPlayer()
+        + playCard(cardIndex: Integer, col: Integer, sacrifices: Integer[*])
     }
 
     class BotPlayer {
         - m_queueSlots: Card[4]
-        + BotPlayer()
+        + <<create>> BotPlayer()
         + playTurn()
         + advanceQueue()
         + getQueueCardAt(i: Integer): Card
     }
 
     class Hand {
-        + Hand()
+        + <<create>> Hand()
         + addCard(c: Card)
         + removeCard(index: Integer)
         + getCard(index: Integer): Card
@@ -167,7 +167,7 @@ package playersContainers #FFF3E0 {
     }
 
     class Stack {
-        + Stack(cards: ArrayList<Card>)
+        + <<create>> Stack(cards: Card[*])
         + drawCard(): Card
         + getSize(): Integer
     }
@@ -224,14 +224,14 @@ package sigils #E1BEE7 {
 package view #FFFDE7 {
     class GameView #FFF59D {
         - m_scanner: Scanner
-        + GameView()
+        + <<create>> GameView()
         + start(game: Game): Boolean
         + draftNewCard(): String
         - displayMatchState(game: Game)
         - displaySlots(game: Game)
         - formatSlot(c: Card, isQueue: Boolean): String
         - promptPlayerAction(game: Game)
-        + visitSacrificeStone(deck: ArrayList<Animal>)
+        + visitSacrificeStone(deck: Animal[*])
     }
 }
 
